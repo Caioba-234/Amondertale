@@ -133,7 +133,7 @@ button.lnk{background:none;border:none;color:var(--mute);text-decoration:underli
 </style></head><body>
 <div class="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff3d5e" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><h1>Among Monstros</h1><button id="lv" hidden onclick="leaveGame()">Abandonar partida</button></div>
 <div id="w"><canvas id="c" width="800" height="500"></canvas><div id="ov"><p class="sub">Carregando o jogo...</p></div><div id="tc" hidden><div id="tcl"></div><input id="tci" maxlength="100" placeholder="Chat da dupla: Enter envia, Esc fecha" autocomplete="off" onkeydown="tcKey(event)"></div></div>
-<div class="keys"><span><kbd>WASD</kbd>mover</span><span><kbd>E</kbd>tarefa (segure), enigma da porta ou botão central</span><span><kbd>R</kbd>reportar corpo</span><span><kbd>F</kbd>investigar (detetive)</span><span><kbd>Espaço</kbd>eliminar (assassino)</span><span><kbd>Q</kbd>transformar (metamorfo)</span><span><kbd>V</kbd>dutos (assassinos)</span><span><kbd>T</kbd>chat da dupla</span><span><kbd>M</kbd>som</span></div>
+<div class="keys"><span><kbd>WASD</kbd>mover</span><span><kbd>E</kbd>tarefa (segure), enigma da porta ou botão central</span><span><kbd>R</kbd>reportar corpo</span><span><kbd>F</kbd>investigar (detetive)</span><span><kbd>Espaço</kbd>eliminar (assassino)</span><span><kbd>Q</kbd>transformar (metamorfo)</span><span><kbd>V</kbd>dutos (assassinos)</span><span><kbd>T</kbd>chat da dupla</span><span><kbd>Mouse</kbd>mirar e atirar (assassino com arma)</span><span><kbd>M</kbd>som</span></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const C=document.getElementById('c'),g=C.getContext('2d'),ov=document.getElementById('ov');
@@ -361,12 +361,12 @@ function dmIn(m){
 async function dmHome(msg){
  if(!sb||!USER)return;DMW=null;
  ov.style.display='block';ov.className='menu';
- ov.innerHTML=dmHd('Mensagens')+(msg?`<div class="note">${esc(msg)}</div>`:'')+`<p class="sub">Converse em particular com outro jogador que tenha conta.</p><div class="compose"><input id="dmq" maxlength="16" placeholder="Buscar jogador pelo nome" autocomplete="off" onkeydown="if(event.key==='Enter')dmSearch()"><button class="pri" onclick="dmSearch()">Buscar</button></div><div id="dmr" class="plist"></div><h3>Conversas recentes</h3><div id="dmc" class="plist"><p class="hint">Carregando...</p></div><div class="row"><button onclick="menu()">Voltar</button></div>`;
+ ov.innerHTML=dmHd('Mensagens')+(msg?`<div class="note">${esc(msg)}</div>`:'')+`<p class="sub">Converse em particular com outro jogador que tenha conta.</p><div class="compose"><input id="dmq" maxlength="16" placeholder="Buscar jogador pelo nome" autocomplete="off" onkeydown="if(event.key==='Enter')dmSearch()"><button class="pri" onclick="dmSearch()">Buscar</button></div><div id="dmr" class="plist"></div><h3>Conversas salvas</h3><div id="dmc" class="plist"><p class="hint">Carregando...</p></div><div class="row"><button onclick="menu()">Voltar</button></div>`;
  try{
-  const me=USER.id,{data,error}=await sb.from('dms').select('sender,receiver,read,body,created_at').or(`sender.eq.${me},receiver.eq.${me}`).order('created_at',{ascending:false}).limit(150);
+  const me=USER.id,{data,error}=await sb.from('dms').select('sender,receiver,read,body,created_at').or(`sender.eq.${me},receiver.eq.${me}`).order('created_at',{ascending:false}).limit(400);
   if(error)throw error;
   const g={};(data||[]).forEach(m=>{const o=m.sender===me?m.receiver:m.sender;(g[o]=g[o]||{id:o,last:m.body,n:0});if(m.receiver===me&&!m.read)g[o].n++});
-  const ids=Object.keys(g).slice(0,12),el=document.getElementById('dmc');if(!el)return;
+  const ids=Object.keys(g).slice(0,30),el=document.getElementById('dmc');if(!el)return;
   if(!ids.length){el.innerHTML='<p class="hint">Nenhuma conversa ainda. Busque um jogador acima.</p>';return}
   const{data:ps}=await sb.from('profiles').select('id,username').in('id',ids),nm={};(ps||[]).forEach(p=>nm[p.id]=p.username);
   el.innerHTML=ids.map(i=>`<button class="pl" style="width:100%;margin:5px 0" data-i="${esc(i)}" data-n="${esc(nm[i]||'Jogador')}" onclick="dmOpen(this.dataset.i,this.dataset.n)">${av({col:CL[gcHue(nm[i]||i)],t:gcHue(nm[i]||i)})}<b>${esc(nm[i]||'Jogador')}<br><small>${esc(String(g[i].last).slice(0,40))}</small></b>${g[i].n?`<span class="bd ok">${g[i].n} nova(s)</span>`:''}</button>`).join('')
@@ -379,12 +379,12 @@ async function dmSearch(){
  el.innerHTML=(data||[]).length?data.map(p=>`<button class="pl" style="width:100%;margin:5px 0" data-i="${esc(p.id)}" data-n="${esc(p.username)}" onclick="dmOpen(this.dataset.i,this.dataset.n)">${av({col:CL[gcHue(p.username)],t:gcHue(p.username)})}<b>${esc(p.username)}</b></button>`).join(''):'<p class="hint">Nenhum jogador encontrado.</p>'}
 function dmRender(){
  const l=document.getElementById('dml');if(!l)return;
- l.innerHTML=DMM.length?DMM.map(m=>{const mine=m.sender===USER.id,nm=mine?'Você':DMW.name,k=gcHue(mine?(PROF?PROF.username:'v'):DMW.name),hh=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return `<div class="msg${mine?' me':''}">${av({col:CL[k],t:k})}<div class="b"><b>${esc(nm)} · ${hh}</b>${esc(m.body)}</div></div>`}).join(''):'<p class="hint">Nenhuma mensagem ainda. Diga oi!</p>';
+ l.innerHTML=DMM.length?DMM.map(m=>{const mine=m.sender===USER.id,nm=mine?'Você':DMW.name,k=gcHue(mine?(PROF?PROF.username:'v'):DMW.name),hh=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return `<div class="msg${mine?' me':''}">${av({col:CL[k],t:k})}<div class="b"><b>${esc(nm)} · ${hh}</b>${esc(m.body)}${invBtn(m.body,new Date(m.created_at).getTime(),mine)}</div></div>`}).join(''):'<p class="hint">Nenhuma mensagem ainda. Diga oi!</p>';
  l.scrollTop=l.scrollHeight}
 async function dmOpen(id,name){
  if(!sb||!USER)return;DMW={id,name};DMM=[];
  ov.style.display='block';ov.className='menu';
- ov.innerHTML=dmHd('Conversa com '+esc(name))+`<div id="dml" class="gcl"><p class="hint">Carregando...</p></div><div class="compose"><input id="dmi" maxlength="200" placeholder="Escreva uma mensagem..." autocomplete="off" onkeydown="if(event.key==='Enter')dmSend()"><button class="pri" onclick="dmSend()">Enviar</button></div><div class="row"><button onclick="dmHome()">Voltar</button></div>`;
+ ov.innerHTML=dmHd('Conversa com '+esc(name))+`<div id="dml" class="gcl"><p class="hint">Carregando...</p></div><div class="compose"><input id="dmi" maxlength="200" placeholder="Escreva uma mensagem..." autocomplete="off" onkeydown="if(event.key==='Enter')dmSend()"><button class="pri" onclick="dmSend()">Enviar</button></div><div class="row"><button onclick="dmInvite()">Convidar para jogar</button><button onclick="dmExport()">Baixar conversa</button><button onclick="dmHome()">Voltar</button></div>`;
  const me=USER.id,{data,error}=await sb.from('dms').select('*').or(`and(sender.eq.${me},receiver.eq.${id}),and(sender.eq.${id},receiver.eq.${me})`).order('created_at',{ascending:false}).limit(100);
  if(!DMW||DMW.id!==id)return;
  if(error){const l=document.getElementById('dml');if(l)l.innerHTML=`<div class="note">${esc(dmNote(error))}</div>`;return}
@@ -399,19 +399,40 @@ async function dmSend(){
  if(error){const l=document.getElementById('dml');if(l)l.insertAdjacentHTML('beforeend',`<div class="note">${esc(dmNote(error))}</div>`);return}
  DMM.push(data);dmRender()}
 // ===== CHAT GERAL (fora de partida) =====
-let GC=null,GCM=[],GCN='',GCT=0;
+let GC=null,GCM=[],GCN='',GCT=0,GCL=0;
+function dlTxt(name,lines){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}}
+const stamp=t=>t?new Date(t).toLocaleString([],{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const INV=/^🎮 Convite para jogar! Sala: ([A-Z]{4})$/;
+function invBtn(body,at,mine){const m=INV.exec(String(body));if(!m)return '';
+ if(mine)return '<br><small>Sala criada. Você é o anfitrião.</small>';
+ if(Date.now()-at>900000)return '<br><small>Convite expirado.</small>';
+ return `<br><button class="pri" onclick="joinInvite('${m[1]}')">Entrar na sala ${m[1]}</button>`}
+function joinInvite(c){if(/^[A-Z]{4}$/.test(c))joinRoom(c)}
+function gcInvite(){
+ if(!GC)return;const code=rcode(),t='🎮 Convite para jogar! Sala: '+code,n=gcName();
+ gcAdd({n,t,me:1});Promise.resolve(GC.send({type:'broadcast',event:'msg',payload:{n,t}})).catch(()=>{});createRoom(code)}
+async function dmInvite(){
+ if(!DMW)return;const code=rcode(),body='🎮 Convite para jogar! Sala: '+code;
+ const{error}=await sb.from('dms').insert({sender:USER.id,receiver:DMW.id,body});
+ if(error){const l=document.getElementById('dml');if(l)l.insertAdjacentHTML('beforeend',`<div class="note">${esc(dmNote(error))}</div>`);return}
+ createRoom(code)}
+function gcSave(){try{localStorage.setItem('am_gc',JSON.stringify(GCM.slice(-60)))}catch(e){}}
+function gcLoad(){try{return JSON.parse(localStorage.getItem('am_gc')||'[]').slice(-60).map(m=>({n:cleanName(m.n),t:String(m.t).slice(0,120),me:m.me?1:0,at:+m.at||0}))}catch(e){return []}}
+function gcExport(){dlTxt('chat-geral.txt',GCM.map(m=>'['+stamp(m.at)+'] '+(m.me?'Você':m.n)+': '+m.t))}
+function gcClear(){GCM=[];gcSave();gcRender()}
+function dmExport(){if(!DMW)return;dlTxt('conversa-'+DMW.name+'.txt',DMM.map(m=>'['+stamp(m.created_at)+'] '+(m.sender===USER.id?'Você':DMW.name)+': '+m.body))}
 const gcHue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return h%8};
 function gcName(){const e=document.getElementById('gcname');if(e)GCN=cleanName(e.value);return PROF?PROF.username:(GCN||'Jogador')}
 function gcRender(){
  const l=document.getElementById('gcl');if(!l)return;
- l.innerHTML=GCM.length?GCM.map(m=>{const k=gcHue(m.n);return `<div class="msg${m.me?' me':''}">${av({col:CL[k],t:k})}<div class="b"><b>${esc(m.n)}</b>${esc(m.t)}</div></div>`}).join(''):'<p class="hint">Nenhuma mensagem ainda. Diga oi!</p>';
+ l.innerHTML=GCM.length?GCM.map(m=>{const k=gcHue(m.n);return `<div class="msg${m.me?' me':''}">${av({col:CL[k],t:k})}<div class="b"><b>${esc(m.n)}${m.at?' · '+stamp(m.at):''}</b>${esc(m.t)}${invBtn(m.t,m.at,m.me)}</div></div>`}).join(''):'<p class="hint">Nenhuma mensagem ainda. Diga oi!</p>';
  l.scrollTop=l.scrollHeight}
 function gcCount(){const e=document.getElementById('gcn');if(!e||!GC)return;e.textContent=Object.keys(GC.presenceState()).length+' jogador(es) online. As mensagens não ficam guardadas.'}
-function gcAdd(m){GCM.push(m);if(GCM.length>60)GCM.shift();gcRender()}
+function gcAdd(m){m.at=m.at||Date.now();GCM.push(m);gcSave();if(GCM.length>60)GCM.shift();gcRender()}
 function chatScreen(){
- if(!sb)return;
+ if(!sb)return;if(!GCL){GCL=1;GCM=gcLoad()}
  ov.style.display='block';ov.className='menu';
- ov.innerHTML=`<div class="hero"><div class="logo">${HEART}<h2>Chat geral</h2></div><p class="sub" id="gcn">Conectando...</p></div>${PROF?'':`<div class="form"><input id="gcname" placeholder="Seu nome" maxlength="16" value="${esc(GCN)}"></div>`}<div id="gcl" class="gcl"></div><div class="compose"><input id="gci" maxlength="120" placeholder="Escreva uma mensagem..." autocomplete="off" onkeydown="if(event.key==='Enter')gcSend()"><button class="pri" onclick="gcSend()">Enviar</button></div><div class="row"><button onclick="gcLeave()">Voltar</button></div>`;
+ ov.innerHTML=`<div class="hero"><div class="logo">${HEART}<h2>Chat geral</h2></div><p class="sub" id="gcn">Conectando...</p></div>${PROF?'':`<div class="form"><input id="gcname" placeholder="Seu nome" maxlength="16" value="${esc(GCN)}"></div>`}<div id="gcl" class="gcl"></div><div class="compose"><input id="gci" maxlength="120" placeholder="Escreva uma mensagem..." autocomplete="off" onkeydown="if(event.key==='Enter')gcSend()"><button class="pri" onclick="gcSend()">Enviar</button></div><div class="row"><button onclick="gcInvite()">Criar sala e convidar</button><button onclick="gcExport()">Baixar conversa</button><button onclick="gcClear()">Limpar histórico</button><button onclick="gcLeave()">Voltar</button></div>`;
  gcRender();
  if(GC)return gcCount();
  const id=Math.random().toString(36).slice(2,10),ch=sb.channel('mm_global',{config:{presence:{key:id},broadcast:{self:false}}});
@@ -495,6 +516,8 @@ const MAXP=5;
 function prefBtns(){return '<div class="pfs">'+Object.keys(PREF).map(r=>`<button class="pf${NET.pref==r?' sel':''}" onclick="setPref('${r}')">${PREF[r]}</button>`).join('')+'</div>'}
 function setPref(r){if(!NET||!PREF[r])return;NET.pref=r;if(NET.host){NET.hostReady=1;lobby();bcastLobby()}else{send('pref',{id:NET.id,r});guestWait()}}
 const MODES=[['normal','Normal'],['duo','Duplas'],['dvd','Dupla contra dupla']],DT={k:'Assassinos',m:'Monstros',d:'Detetives'},DTD={k:'Assassinos: Assassino e Metamorfo',m:'Monstros: Monstro e Barulhento (a Sentinela)',d:'Detetives: dois detetives normais'};
+function gunPick(){return `<h3>Arma do assassino</h3><div class="pfs"><button class="pf${NET.gun?'':' sel'}" onclick="setGun(0)">Sem arma</button><button class="pf${NET.gun?' sel':''}" onclick="setGun(1)">Assassino com arma</button></div>${NET.gun?'<p class="hint">Só o assassino atira: 3 balas, mira com o mouse e clique para atirar.</p>':''}`}
+function setGun(v){if(!NET||!NET.host)return;NET.gun=!!v;lobby()}
 function lobbyNH(){return 1+Object.keys(NET.peers).length}
 function lobbyDuoCount(){return makeDuos(NET.mode,lobbyNH(),8-lobbyNH()).length}
 function normTypes(clicked){
@@ -518,7 +541,7 @@ function guestWait(){if(NET&&NET.auto)return autoScreen();ov.style.display='bloc
  const mode=NET.mode||'normal',duo=mode!='normal';
  ov.innerHTML=roomHero(duo?'Modo '+MODES.find(a=>a[0]==mode)[1]+'. Aguarde o anfitrião iniciar.':'Escolha em segredo o papel que você quer. Os outros não veem a sua escolha. Se houver conflito, sorteamos.')+(duo?duoHtml(NET.duoRows||[],false):prefBtns())+`<h3>Jogadores na sala</h3>${listHtml(NET.list||[],duo)}<p class="hint">Aguarde o anfitrião iniciar a partida.</p><div class="row"><button onclick="backMenu()">Sair</button></div>`}
 function lobby(){if(NET&&NET.auto)return autoScreen();const n=Object.keys(NET.peers).length,duo=NET.mode!='normal',bad=NET.mode=='dvd'&&n+1>4;ov.style.display='block';ov.className='menu';
- ov.innerHTML=roomHero(`Passe este código aos seus amigos (de 2 a ${MAXP} jogadores).`)+`${mapPick('lobby')}<h3>Modo de jogo</h3><div class="pfs">${MODES.map(a=>`<button class="pf${NET.mode==a[0]?' sel':''}" onclick="setMode('${a[0]}')">${a[1]}</button>`).join('')}</div>`+(duo?duoHtml(lobbyDuos(),true):'')+`<h3>Jogadores na sala</h3>${listHtml(plist(),duo)}`+(duo?'':`<h3>Seu papel, em segredo</h3>${prefBtns()}`)+`<div class="row">`+(bad?'<p class="hint">Dupla contra dupla aceita até 4 jogadores.</p>':(n?`<button class="pri" onclick="startOnline()">Começar partida com ${n+1} jogadores</button>`:'<p class="hint">Aguardando pelo menos 1 amigo entrar.</p>'))+`</div><div class="row"><button onclick="backMenu()">Cancelar</button></div>`}
+ ov.innerHTML=roomHero(`Passe este código aos seus amigos (de 2 a ${MAXP} jogadores).`)+`${mapPick('lobby')}${duo?'':gunPick()}<h3>Modo de jogo</h3><div class="pfs">${MODES.map(a=>`<button class="pf${NET.mode==a[0]?' sel':''}" onclick="setMode('${a[0]}')">${a[1]}</button>`).join('')}</div>`+(duo?duoHtml(lobbyDuos(),true):'')+`<h3>Jogadores na sala</h3>${listHtml(plist(),duo)}`+(duo?'':`<h3>Seu papel, em segredo</h3>${prefBtns()}`)+`<div class="row">`+(bad?'<p class="hint">Dupla contra dupla aceita até 4 jogadores.</p>':(n?`<button class="pri" onclick="startOnline()">Começar partida com ${n+1} jogadores</button>`:'<p class="hint">Aguardando pelo menos 1 amigo entrar.</p>'))+`</div><div class="row"><button onclick="backMenu()">Cancelar</button></div>`}
 function createRoom(c0,auto){
  const name=nameNow(),code=c0||rcode();
  const ch=sb.channel('mm_'+code,{config:{broadcast:{self:false}}});
@@ -541,6 +564,7 @@ function createRoom(c0,auto){
   open:p=>{const i=slotOf(p.id),k=p.k|0;if(i===undefined||!S||k<0||k>=R.length)return;NET.lastIn[i]=performance.now();S.open[k]=1},
   morph:p=>{const i=slotOf(p.id);if(i===undefined||!S)return;NET.lastIn[i]=performance.now();startMorph(S.ch[i],Number.isInteger(p.to)?p.to:-1)},
   btn:p=>{const i=slotOf(p.id);if(i===undefined||!S)return;NET.lastIn[i]=performance.now();pressBtn(S.ch[i])},
+  shoot:p=>{const i=slotOf(p.id);if(i===undefined||!S)return;NET.lastIn[i]=performance.now();shoot(S.ch[i],+p.x||0,+p.y||0)},
   dcs:p=>{const i=slotOf(p.id);if(i===undefined||!S)return;NET.lastIn[i]=performance.now();if(typeof p.t=='string')teamChat(S.ch[i],p.t)},
   vent:p=>{const i=slotOf(p.id);if(i===undefined||!S)return;NET.lastIn[i]=performance.now();ventTravel(S.ch[i],Number.isInteger(p.to)?p.to:-1)}});
  ch.subscribe(st=>{if(st=='SUBSCRIBED'){lobby();if(NET&&NET.auto)setTimeout(()=>{if(NET&&NET.host&&NET.auto&&!S&&!Object.keys(NET.peers).length){backMenu();findMatch()}},12000)}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'){backMenu();onlineMenu('Falha ao conectar ao Realtime do Supabase.')}})}
@@ -555,6 +579,7 @@ function joinRoom(c0,auto){
   lobby:p=>{if(!NET||S)return;NET.list=(Array.isArray(p.list)?p.list:[]).slice(0,MAXP).map(q=>({n:cleanName(q.n),r:!!q.r}));NET.mode=['normal','duo','dvd'].includes(p.mode)?p.mode:'normal';NET.duoRows=(Array.isArray(p.duos)?p.duos:[]).slice(0,3).map(d=>({a:cleanName(d&&d.a),b:cleanName(d&&d.b),t:d&&['k','m','d'].includes(d.t)?d.t:'m'}));if(NET.ok)guestWait()},
   start:initGuest,snap:onSnap,
   tf:p=>{if(S)onTf(+p.x||0,+p.y||0)},
+  shot:p=>{if(S)onShot(+p.x0||0,+p.y0||0,+p.x1||0,+p.y1||0)},
   vt:p=>{if(S)onVent(+p.x||0,+p.y||0)},
   dc:p=>{if(S&&p.to===ME&&typeof p.t=='string')tcAdd({n:cleanName(p.n),t:String(p.t).slice(0,100)})},
   alarm:p=>{if(S)onAlarm(+p.x||0,+p.y||0,cleanName(p.room))},
@@ -569,7 +594,8 @@ function joinRoom(c0,auto){
   else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'){backMenu();onlineMenu('Falha ao conectar ao Realtime do Supabase.')}})}
 
 // ===== PARTIDA =====
-function roleMsg(r,sub){return sub=='s'?'Você é o Metamorfo! Aperte Q para se transformar em qualquer monstro vivo. A transformação faz barulho. Aperte V perto de uma grade e escolha no mapa a sala para onde ir.':sub=='v'?'Você é a Sentinela! Se você for eliminada, todos saberão onde.':r=='k'?'Você carrega a alma da Determinação. Elimine sem testemunhas! Aperte V perto de uma grade e escolha no mapa a sala para onde ir.':r=='d'?'Investigue os corpos com F e descubra o assassino.':'Faça as tarefas e descubra o assassino!'}
+const roleMsg=(r,sub)=>roleMsg0(r,sub)+(r=='k'&&S&&S.gun?' Você tem uma arma com 3 balas: mire com o mouse e clique para atirar.':'');
+function roleMsg0(r,sub){return sub=='s'?'Você é o Metamorfo! Aperte Q para se transformar em qualquer monstro vivo. A transformação faz barulho. Aperte V perto de uma grade e escolha no mapa a sala para onde ir.':sub=='v'?'Você é a Sentinela! Se você for eliminada, todos saberão onde.':r=='k'?'Você carrega a alma da Determinação. Elimine sem testemunhas! Aperte V perto de uma grade e escolha no mapa a sala para onde ir.':r=='d'?'Investigue os corpos com F e descubra o assassino.':'Faça as tarefas e descubra o assassino!'}
 function mkChars(names,humans){const ids=ST.map((_,k)=>k);return names.map((n,i)=>{const idx=shuf(ids).slice(0,NT);return({mine:ST.map((_,k)=>i<humans&&idx.includes(k)?1:0),n,col:CL[i],t:i,x:CEN.x,y:CEN.y,alive:1,role:'m',tx:null,ty:null,w:0,p:i<humans,done:ST.map(()=>0),hold:0,sub:'',dg:-1,tf:0,tfTo:-1,mcd:0,dgT:0,btnUsed:0,kcd:12,partner:-1,vent:0,va:0,vto:-1,vt:0})})}
 function newS(ch){TC=[];TCO=false;TCS='';return{ch,bodies:[],prog:0,ai:0,ai0:ch.filter(c=>!c.p&&c.role!='k').length||1,cd:12,imp:0,over:0,meet:0,clue:null,msg:'',mt:0,time:0,votes:{},open:R.map(()=>0),btnCd:20,ping:null,last:performance.now()}}
 function start(role){
@@ -589,8 +615,8 @@ function startOnline(){
  if(MAPID!=SELMAP)loadMap(SELMAP);const ch=mkChars(names,nh);let duos=null;
  if(NET.mode&&NET.mode!='normal'){if(NET.mode=='dvd'&&nh>4)return;duos=makeDuos(NET.mode,nh,ch.length-nh);assignDuoRoles(ch,duos,NET.types||[],{})}else pickRoles(ch,prefs);
  NET.idx={};ps.forEach((e,i)=>NET.idx[e[0]]=i+1);NET.n=nh;NET.lastIn={};for(let i=1;i<nh;i++)NET.lastIn[i]=performance.now();
- ME=0;S=newS(ch);S.rin={};S.duos=duos||[];spread();ov.style.display='none';
- send('start',{map:MAPID,ch:ch.map(c=>({n:c.n,col:c.col,t:c.t,role:c.role,sub:c.sub,p:c.p?1:0,x:c.x,y:c.y})),slots:NET.idx,mine:ch.slice(0,nh).map(c=>c.mine),partner:ch.map(c=>c.partner),duos:duos||[]});
+ ME=0;S=newS(ch);S.rin={};S.duos=duos||[];S.gun=!!(NET.gun&&(!NET.mode||NET.mode=='normal'));if(S.gun)ch.forEach(c=>{c.ammo=c.role=='k'?3:0;c.gcd=0});spread();ov.style.display='none';
+ send('start',{map:MAPID,gun:S.gun?1:0,ch:ch.map(c=>({n:c.n,col:c.col,t:c.t,role:c.role,sub:c.sub,p:c.p?1:0,x:c.x,y:c.y})),slots:NET.idx,mine:ch.slice(0,nh).map(c=>c.mine),partner:ch.map(c=>c.partner),duos:duos||[]});
  toast(roleMsg(ch[0].role,ch[0].sub)+pmsg(ch[0]))}
 function pickRoles(ch,prefs){
  const pf=prefs.slice(),n=pf.length,got={},taken=new Set();
@@ -604,7 +630,7 @@ function initGuest(p){
  const ch=p.ch.map((c,i)=>({n:cleanName(c.n)||'?',col:okCol(c.col),t:(c.t|0)%8,role:['m','k','d'].includes(c.role)?c.role:'m',sub:['s','v'].includes(c.sub)?c.sub:'',dg:-1,tf:0,tfTo:-1,kcd:0,partner:-1,vent:0,va:0,vto:-1,vt:0,p:!!c.p,x:+c.x||800,y:+c.y||500,gx:+c.x||800,gy:+c.y||500,alive:1,done:ST.map(()=>0),mine:ST.map(()=>0)}));
  (Array.isArray(p.mine)?p.mine:[]).forEach((m,i)=>{if(ch[i]&&Array.isArray(m))ch[i].mine=ST.map((_,k)=>m[k]?1:0)});
  (Array.isArray(p.partner)?p.partner:[]).forEach((pt,i)=>{if(ch[i]&&Number.isInteger(pt)&&pt>=0&&pt<8)ch[i].partner=pt});
- S=newS(ch);S.duos=(Array.isArray(p.duos)?p.duos:[]).filter(d=>Array.isArray(d)&&d.length==2&&d.every(Number.isInteger));ov.style.display='none';NET.lastSnap=performance.now();toast(roleMsg(ch[ME].role,ch[ME].sub)+pmsg(ch[ME]))}
+ S=newS(ch);S.gun=!!p.gun;if(S.gun)ch.forEach(c=>{c.ammo=c.role=='k'?3:0;c.gcd=0});S.duos=(Array.isArray(p.duos)?p.duos:[]).filter(d=>Array.isArray(d)&&d.length==2&&d.every(Number.isInteger));ov.style.display='none';NET.lastSnap=performance.now();toast(roleMsg(ch[ME].role,ch[ME].sub)+pmsg(ch[ME]))}
 function spread(){const al=S.ch.filter(c=>c.alive);al.forEach((c,i)=>{const a=i*6.283/al.length;c.x=CEN.x+Math.cos(a)*45;c.y=CEN.y+Math.sin(a)*45;c.tx=null;c.w=1})}
 function toast(t){S.msg=t;S.mt=5}
 function say(h,t){if(h===me())toast(t);else if(NET&&NET.host)send('toast',{to:S.ch.indexOf(h),t})}
@@ -635,7 +661,7 @@ function appendChat(m){
 function renderMeet(o){closePz(1);
  ov.style.display='block';ov.className='';
  const bub=l=>{const col=okCol(l.col);return `<div class="msg">${av({col,t:ci(col),hat:l.d})}<div class="b" style="border-left-color:${col}"><b>${esc(l.n)}</b>${esc(l.t)}</div></div>`};
- let h=`<div class="alarm">${SIREN}<h2>Reunião de emergência</h2></div><p class="found"><b>${esc(o.rep)}</b> ${o.why=='vt'?'viu '+(o.who?esc(o.who):'alguém')+' usando um duto de ventilação e apertou o botão de emergência!':o.why=='btn'?'apertou o botão de emergência.':o.why=='tf'?'viu alguém se transformar e apertou o botão de emergência!':'encontrou um corpo.'}</p>`+(Array.isArray(o.lines)?o.lines:[]).map(bub).join('');
+ let h=`<div class="alarm">${SIREN}<h2>Reunião de emergência</h2></div><p class="found"><b>${esc(o.rep)}</b> ${o.why=='vt'?'viu '+(o.who?esc(o.who):'alguém')+' usando um duto de ventilação e apertou o botão de emergência!':o.why=='btn'?'apertou o botão de emergência.':o.why=='shot'?'ouviu um tiro e apertou o botão de emergência!':o.why=='tf'?'viu alguém se transformar e apertou o botão de emergência!':'encontrou um corpo.'}</p>`+(Array.isArray(o.lines)?o.lines:[]).map(bub).join('');
  if(o.role=='d')h+=`<div class="note amber"><b>Sua pista</b>${Array.isArray(o.clue)?esc(o.clue.join(', ')):'nenhuma ainda'}</div>`;
  h+=`<h3>Chat da reunião</h3><div id="chat"></div>`;
  if(!o.alive)h+='<p class="hint">Você foi eliminado. Pode acompanhar o chat enquanto os outros votam.</p>';
@@ -946,6 +972,28 @@ function ventView(P,T){
  for(let i=0;i<5;i++){const a=(Math.sin(T*5-i*.7)+1)/2;g.fillStyle='rgba(217,164,255,'+(.25+.6*a)+')';g.beginPath();g.arc(340+i*30,296,6,0,7);g.fill()}
  g.textAlign='left'}
 
+// ===== ARMA DO ASSASSINO =====
+let AIM={x:0,y:0},MS={x:400,y:250};
+function rayHit(c,tx,ty,range){
+ const dx=tx-c.x,dy=ty-c.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;let ex=c.x,ey=c.y,v=null;
+ for(let d=14;d<=range&&!v;d+=8){const px=c.x+ux*d,py=c.y+uy*d;if(hit(px,py)||gateBlock(px,py))break;ex=px;ey=py;
+  for(const o of S.ch)if(o!==c&&o.alive&&o.role!='k'&&!o.vent&&Math.hypot(o.x-px,o.y-py)<20){v=o;break}}
+ return{v,ex,ey}}
+function shoot(c,tx,ty){
+ if(!S||S.over||S.meet||!S.gun||!c||!c.alive||c.role!='k'||c.vent||c.tf>0||!(c.ammo>0)||c.gcd>0)return;
+ const r=rayHit(c,tx,ty,520);c.ammo--;c.gcd=1.5;
+ if(NET&&NET.host)send('shot',{x0:Math.round(c.x),y0:Math.round(c.y),x1:Math.round(r.ex),y1:Math.round(r.ey)});
+ onShot(c.x,c.y,r.ex,r.ey);
+ S.ch.forEach(b=>{if(b.alive&&!b.p&&b!==c&&b.role!='k'&&!b.btnUsed&&!b.vent&&Math.hypot(b.x-c.x,b.y-c.y)<700&&Math.random()<.6){b.btn=1;b.btnWhy='shot';b.btnWho=''}});
+ if(r.v)kill(c,r.v)}
+function onShot(x0,y0,x1,y1){
+ S.tr=S.tr||[];S.tr.push({x0,y0,x1,y1,t:.3});burst(x1,y1,'#ffd27a',10);
+ const F=FOC(),same=roomIdx({x:x0,y:y0})==roomIdx(F),d=Math.hypot(x0-F.x,y0-F.y);sfx('shot',same?1:Math.max(0,1-d/1000)*.6)}
+C.addEventListener('mousemove',e=>{const r=C.getBoundingClientRect();MS.x=(e.clientX-r.left)*800/r.width;MS.y=(e.clientY-r.top)*500/r.height});
+C.addEventListener('mousedown',e=>{
+ if(e.button!==0||!S||S.over||S.meet||PZ||!S.gun)return;const P=me();if(P.role!='k'||!P.alive||P.vent)return;
+ const r=C.getBoundingClientRect();MS.x=(e.clientX-r.left)*800/r.width;MS.y=(e.clientY-r.top)*500/r.height;AIM.x=CX+MS.x;AIM.y=CY+MS.y;
+ if(NET&&!NET.host)send('shoot',{id:NET.id,x:Math.round(AIM.x),y:Math.round(AIM.y)});else shoot(P,AIM.x,AIM.y);e.preventDefault()});
 // ===== ENTRADA =====
 addEventListener('keydown',e=>{if(PZ&&e.key==='Escape'){closePz();return}if(/INPUT|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();
  if(k=='t'&&S&&!S.over&&me().partner>=0&&!PZ){tcOpen();e.preventDefault();return}if(!K[k]){K[k]=1;if(k=='m'){MUTE=!MUTE;if(S)toast(MUTE?'Som desligado':'Som ligado')}else once(k)}if([' ','arrowup','arrowdown'].includes(k))e.preventDefault()});
@@ -967,7 +1015,7 @@ function act(P,k){if(!S||S.over||S.meet||!P||!P.alive||P.vent)return;
 // ===== SIMULAÇÃO (anfitrião / offline) =====
 function upd(dt){
  if(!S||S.over||S.meet)return;
- S.mt-=dt;S.ch.forEach(c=>{if(c.kcd>0)c.kcd-=dt});if(S.ch.some(c=>c.alive&&c.role=='k'&&!c.p&&c.kcd<=0))S.imp+=dt;S.time+=dt;S.btnCd-=dt;if(S.ping){S.ping.t-=dt;if(S.ping.t<=0)S.ping=null}morphTick(dt);ventTick(dt);
+ S.mt-=dt;S.ch.forEach(c=>{if(c.kcd>0)c.kcd-=dt;if(c.gcd>0)c.gcd-=dt});if(S.ch.some(c=>c.alive&&c.role=='k'&&!c.p&&c.kcd<=0))S.imp+=dt;S.time+=dt;S.btnCd-=dt;if(S.ping){S.ping.t-=dt;if(S.ping.t<=0)S.ping=null}morphTick(dt);ventTick(dt);
  if(NET&&NET.host)S.ch.forEach((h,i)=>{if(i>0&&i<NET.n&&h.p&&performance.now()-NET.lastIn[i]>12000){h.p=false;toast(h.n+' desconectou. O personagem virou um bot.')}});
  S.ch.forEach(h=>{if(!h.p||!h.alive||h.tf>0)return;
   const inp=h===me()?localIn():((S.rin&&S.rin[S.ch.indexOf(h)])||{dx:0,dy:0,e:0}),m=Math.hypot(inp.dx,inp.dy)||1;
@@ -985,6 +1033,7 @@ function upd(dt){
  for(const c of al){if(c.p||S.over)continue;
   if(c.tf>0)continue;
   if(c.sub=='s'&&c.dg<0&&c.mcd<=0&&S.time>20&&Math.random()<dt*.04){const cand=S.ch.map((x,i)=>i).filter(i=>S.ch[i].alive&&S.ch[i]!==c&&S.ch[i].role!='k');if(cand.length)startMorph(c,rnd(cand))}
+  if(S.gun&&c.role=='k'&&c.ammo>0&&c.gcd<=0&&!S.bodies.length&&Math.random()<dt*.8){const v=al.find(o=>o.role!='k'&&!o.vent&&dist(o,c)<340&&rayHit(c,o.x,o.y,360).v===o&&!al.some(w=>w!==c&&w!==o&&w.role!='k'&&dist(w,c)<300&&roomIdx(w)==roomIdx(c)));if(v){shoot(c,v.x,v.y);continue}}
   if(c.role=='k'&&c.kcd<=0&&!S.bodies.length){const v=near(c,al.filter(o=>o.role!='k'),9999);
    if(v){c.tx=v.x;c.ty=v.y;c.w=0;
     if(dist(c,v)<26&&roomIdx(c)==roomIdx(v)&&(S.imp>25||!al.some(o=>o!==c&&o!==v&&dist(o,c)<130&&roomIdx(o)==roomIdx(c)))){kill(c,v);continue}}}
@@ -999,12 +1048,12 @@ function upd(dt){
 }
 function hostTick(dt){
  NET.acc+=dt;if(NET.acc<.083)return;NET.acc=0;const hu=S.ch.slice(0,NET.n);
- send('snap',{ch:S.ch.map(c=>[Math.round(c.x),Math.round(c.y),c.alive?1:0,c.dg,c.tf>0?1:0,c.tfTo,c.vent?1:0]),bc:Math.max(0,S.btnCd),bu:hu.map(c=>c.btnUsed?1:0),vd:hu.map(c=>c.vent?c.vto:-1),bd:S.bodies.map(b=>[Math.round(b.x),Math.round(b.y),b.n,b.col,b.t,b.hat?1:0]),pr:S.prog,kc:hu.map(c=>Math.max(0,c.kcd||0)),op:S.open,dn:hu.map(c=>c.done),hd:hu.map(c=>c.hold||0)})}
+ send('snap',{ch:S.ch.map(c=>[Math.round(c.x),Math.round(c.y),c.alive?1:0,c.dg,c.tf>0?1:0,c.tfTo,c.vent?1:0]),bc:Math.max(0,S.btnCd),bu:hu.map(c=>c.btnUsed?1:0),vd:hu.map(c=>c.vent?c.vto:-1),bd:S.bodies.map(b=>[Math.round(b.x),Math.round(b.y),b.n,b.col,b.t,b.hat?1:0]),pr:S.prog,kc:hu.map(c=>Math.max(0,c.kcd||0)),am:hu.map(c=>c.ammo||0),gc:hu.map(c=>Math.max(0,c.gcd||0)),op:S.open,dn:hu.map(c=>c.done),hd:hu.map(c=>c.hold||0)})}
 function onSnap(p){
  if(!S||!NET||NET.host||!Array.isArray(p.ch))return;NET.lastSnap=performance.now();
  S.ch.forEach((c,i)=>{const s=p.ch[i];if(!s)return;c.gx=+s[0]||0;c.gy=+s[1]||0;c.alive=s[2]?1:0;c.dg=Number.isInteger(s[3])?s[3]:-1;c.tf=s[4]?.5:0;c.tfTo=Number.isInteger(s[5])?s[5]:-1;{const nv=s[6]?1:0;if(nv!==c.vent)c.va=.5;c.vent=nv}if(Math.hypot(c.gx-c.x,c.gy-c.y)>150){c.x=c.gx;c.y=c.gy}});
  S.bodies=(Array.isArray(p.bd)?p.bd:[]).map(b=>({x:+b[0]||0,y:+b[1]||0,n:cleanName(b[2]),col:okCol(b[3]),t:(b[4]|0)%8,hat:!!b[5]}));
- S.prog=+p.pr||0;if(Array.isArray(p.kc))S.ch[ME].kcd=+p.kc[ME]||0;S.btnCd=+p.bc||0;if(Array.isArray(p.bu))S.ch[ME].btnUsed=p.bu[ME]?1:0;if(Array.isArray(p.vd))S.ch[ME].vto=Number.isInteger(p.vd[ME])?p.vd[ME]:-1;if(Array.isArray(p.op))p.op.forEach((v,k)=>{if(v&&k<R.length)S.open[k]=1});if(Array.isArray(p.dn)&&Array.isArray(p.dn[ME]))S.ch[ME].done=p.dn[ME].map(x=>x?1:0);S.hold=Array.isArray(p.hd)?(+p.hd[ME]||0):0}
+ S.prog=+p.pr||0;if(Array.isArray(p.kc))S.ch[ME].kcd=+p.kc[ME]||0;if(Array.isArray(p.am))S.ch[ME].ammo=+p.am[ME]||0;if(Array.isArray(p.gc))S.ch[ME].gcd=+p.gc[ME]||0;S.btnCd=+p.bc||0;if(Array.isArray(p.bu))S.ch[ME].btnUsed=p.bu[ME]?1:0;if(Array.isArray(p.vd))S.ch[ME].vto=Number.isInteger(p.vd[ME])?p.vd[ME]:-1;if(Array.isArray(p.op))p.op.forEach((v,k)=>{if(v&&k<R.length)S.open[k]=1});if(Array.isArray(p.dn)&&Array.isArray(p.dn[ME]))S.ch[ME].done=p.dn[ME].map(x=>x?1:0);S.hold=Array.isArray(p.hd)?(+p.hd[ME]||0):0}
 function guestTick(dt){
  S.mt-=dt;
  S.ch.forEach(c=>{if(c.va>0)c.va-=dt});const P=me(),li=localIn(),mvg=!S.meet&&P.alive&&(li.dx||li.dy);
@@ -1320,6 +1369,7 @@ function hud(P,F,T){
  if(P.role=='k'){const f=P.kcd>0?Math.max(0,1-P.kcd/14):1;rr(12,78,214,9,4.5);g.fillStyle='rgba(10,7,22,.78)';g.fill();if(f>0){rr(12,78,Math.max(9,214*f),9,4.5);g.fillStyle=f>=1?'#ff3d5e':'#a8304a';g.fill()}y=104}
  if(P.partner>=0&&S.ch[P.partner]){const pt=S.ch[P.partner];g.fillStyle='#8be86a';g.font='700 11px '+FB;g.textAlign='left';g.fillText('Dupla: '+pt.n+' ('+rlName(pt)+')'+(pt.alive?'':', eliminado'),12,y+8);y+=18}
  if(P.role=='k'&&P.alive){g.fillStyle='#d9a4ff';g.font='700 11px '+FB;g.textAlign='left';g.fillText(P.vent?'Viajando pelo duto...':'V: mapa dos dutos (perto de uma grade)',12,y+8);y+=18}
+ if(S.gun&&P.role=='k'&&P.alive){g.fillStyle='#ffd27a';g.font='700 11px '+FB;g.textAlign='left';g.fillText('Arma: '+'●'.repeat(Math.max(0,P.ammo||0))+'○'.repeat(Math.max(0,3-(P.ammo||0)))+(P.gcd>0?' (recarga)':' · clique atira'),12,y+8);y+=18}
  if(P.sub=='s'&&P.alive){g.fillStyle='#e0bcff';g.font='700 11px '+FB;g.textAlign='left';g.fillText(P.dg>=0&&S.ch[P.dg]?'Disfarçado de '+S.ch[P.dg].n+(P.dgT>0?' ('+Math.ceil(P.dgT)+'s)':'')+', Q desfaz':'Q: transformar'+(P.mcd>0?' ('+Math.ceil(P.mcd)+'s)':''),12,y+8);y+=18}
  if(NET){const d=NET.host?Math.max(0,...Object.values(NET.lastIn||{}).map(t=>performance.now()-t))/1000:(performance.now()-NET.lastSnap)/1000,q=d<1.2?'#63e6d2':d<4?'#ffbe55':'#ff3d5e';
   [0,1,2].forEach(i=>{g.fillStyle=(i==0||(i==1&&d<4)||(i==2&&d<1.2))?q:'rgba(255,255,255,.18)';g.fillRect(14+i*6,y+10-i*4,4,4+i*4)});
@@ -1365,7 +1415,7 @@ function draw(){
  // efeitos de eventos
  const dn=P.done.filter(x=>x).length;if(P._dn!==undefined&&dn>P._dn)burst(P.x,P.y-6,'#8be86a',18);P._dn=dn;
  if(S._nb!==undefined&&S.bodies.length>S._nb)S.bodies.slice(S._nb).forEach(b=>burst(b.x,b.y,'#ff3d5e',26));S._nb=S.bodies.length;
- stepFX(dt);stepAmb(dt,T);
+ stepFX(dt);stepAmb(dt,T);if(S.tr)S.tr=S.tr.filter(q=>(q.t-=dt)>0);AIM.x=CX+MS.x;AIM.y=CY+MS.y;
  if(P.vent){ventView(P,T);hud(P,F,T);return}
  const shk=!RM&&S.ch.some(c=>c.tf>0&&roomIdx(c)==fr);g.save();g.translate(-CX+(shk?(Math.random()-.5)*7:0),-CY+(shk?(Math.random()-.5)*7:0));
  g.drawImage(WORLD,CX,CY,800,500,CX,CY,800,500);
@@ -1380,6 +1430,7 @@ function draw(){
    const bg=g.createLinearGradient(0,c.y-90,0,c.y+14);bg.addColorStop(0,'rgba(194,139,255,0)');bg.addColorStop(1,'rgba(194,139,255,.45)');g.fillStyle=bg;g.fillRect(c.x-16,c.y-90,32,104);g.restore()}});
  al.forEach(c=>{if(!c.vent)namePill(c,P,T);if(c===P&&c.role=='k')drawHeartG(g,c.x,c.y-62+(RM?0:Math.sin(T*3)*3),7,T)});
  drawFX();
+ if(S.tr)S.tr.forEach(q=>{g.save();g.globalCompositeOperation='lighter';g.strokeStyle='rgba(255,210,122,'+Math.min(1,q.t*4)+')';g.lineWidth=3;g.beginPath();g.moveTo(q.x0,q.y0);g.lineTo(q.x1,q.y1);g.stroke();g.restore()});
  // escuridão com visão por sala
  {const vs=fr>=0?[R[fr].slice(1,5)]:HALLS.map(h=>[h.x,h.y,h.w,h.h]);
   g.fillStyle='#05030c';g.beginPath();g.rect(0,0,WW,WH);vs.forEach(q=>g.rect(q[0],q[1],q[2],q[3]));g.fill('evenodd');
@@ -1406,6 +1457,7 @@ function draw(){
   if(P.role=='k'&&!PZ){const vn=nearNode(P,60);if(vn&&roomIdx(P)===vn.i)keycap(vn.x,vn.y-46,'V','mapa dos dutos')}
   const nb=nearB(P,70);if(nb){keycap(nb.x,nb.y-30,'R','reportar');if(P.role=='d')keycap(nb.x,nb.y-60,'F','investigar')}
   if(P.role=='k'&&P.kcd<=0){const v=near(P,S.ch.filter(c=>c.alive&&c.role!='k'&&roomIdx(c)==roomIdx(P)),60);if(v)keycap(v.x,v.y-48,'Espaço','eliminar')}}
+ if(S.gun&&P.role=='k'&&P.alive&&!S.meet&&!P.vent){const r=rayHit(P,AIM.x,AIM.y,520),ok=P.ammo>0&&!(P.gcd>0);g.save();g.setLineDash([6,8]);g.strokeStyle=ok?'rgba(255,61,94,.75)':'rgba(150,150,170,.6)';g.lineWidth=2;g.beginPath();g.moveTo(P.x,P.y);g.lineTo(r.ex,r.ey);g.stroke();g.setLineDash([]);g.beginPath();g.arc(AIM.x,AIM.y,11,0,7);[[-17,0,-6,0],[6,0,17,0],[0,-17,0,-6],[0,6,0,17]].forEach(a=>{g.moveTo(AIM.x+a[0],AIM.y+a[1]);g.lineTo(AIM.x+a[2],AIM.y+a[3])});g.stroke();g.restore()}
  if(P.role=='d')S.bodies.forEach(b=>{g.fillStyle='#ffbe55';g.font='700 22px '+FD;g.textAlign='center';g.fillText('!',b.x,b.y-24+(RM?0:Math.sin(T*5)*3))});
  g.restore();
  arrows();
