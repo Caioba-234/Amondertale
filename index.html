@@ -91,6 +91,7 @@ button.lnk{background:none;border:none;color:var(--mute);text-decoration:underli
 .rv small{color:var(--mute);opacity:1;font-weight:700}
 .rv.k{border-color:var(--soul)}.rv.k small{color:#ff9fb0}.rv.d{border-color:var(--amber)}.rv.d small{color:var(--amber)}
 .rv.dead{opacity:.7}
+.vcb{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;background:rgba(32,26,64,.97);border:1.5px solid var(--amber);border-radius:14px;padding:6px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font:700 13.5px 'Nunito',system-ui,sans-serif;max-width:92vw}.vcb button{margin:2px}.vcp{position:fixed;top:12px;right:12px;z-index:55;display:flex;align-items:center;gap:8px;background:rgba(32,26,64,.95);border:1px solid var(--crystal);border-radius:14px;padding:6px 8px 6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);font:700 13px 'Nunito',system-ui,sans-serif}.vcp button{margin:0;padding:6px 10px;font-size:12.5px}.vcp .vt{display:flex;flex-direction:column;line-height:1.2}.vcd{width:10px;height:10px;border-radius:50%;background:#ffbe55;flex:none}.vcd.on{background:#63e6d2;box-shadow:0 0 10px #63e6d2}
 .vc.sel{border-color:var(--amber);background:#3a2f6b;box-shadow:0 0 0 2px rgba(255,190,85,.3)}.vc:disabled{opacity:.4;cursor:default;transform:none}.note kbd{font:600 12px 'Pixelify Sans',ui-monospace,monospace;background:#241d4a;color:var(--bone);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:1px 7px;margin:0 2px}.tutnav{position:sticky;bottom:-22px;margin-top:10px;padding:8px 0 4px;background:linear-gradient(rgba(10,7,22,0),rgba(10,7,22,.95) 35%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
 .ejc{width:100%;max-width:440px;aspect-ratio:16/9;display:block;margin:8px auto;border-radius:14px;border:1px solid var(--line);background:#07050f}.ejh{visibility:hidden}
 .keys{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:12px;color:var(--mute);font-size:13px;font-weight:600}
@@ -341,7 +342,7 @@ async function doLogin(){
  const{data,error}=await sb.auth.signInWithPassword({email:val('ae').trim(),password:val('ap')});
  if(error)return authScreen('in',esc(tr(error.message)));
  USER=data.user;await loadProf();menu()}
-async function logout(){dmStop();await sb.auth.signOut();USER=null;PROF=null;GUEST=0;menu()}
+async function logout(){if(VC)vcEnd();dmStop();await sb.auth.signOut();USER=null;PROF=null;GUEST=0;menu()}
 async function saveStats(win){
  if(!sb||!USER||!PROF||S.saved)return;S.saved=1;PROF.games++;if(win)PROF.wins++;
  const{error}=await sb.from('profiles').update({games:PROF.games,wins:PROF.wins}).eq('id',USER.id);if(error)console.error(error)}
@@ -377,6 +378,7 @@ async function dmStart(){
 function dmStop(){if(DM&&DM!==1){try{sb.removeChannel(DM)}catch(e){}}DM=null;DMU=0;DMW=null}
 function dmIn(m){
  if(!m)return;
+ {const v=VCR.exec(String(m.body));if(v&&!(DMW&&m.sender===DMW.id)&&Date.now()-new Date(m.created_at).getTime()<60000)vcRing(m,v[1])}
  if(DMW&&m.sender===DMW.id){DMM.push(m);dmRender();sb.from('dms').update({read:true}).eq('id',m.id).then(()=>{})}
  else{DMU++;dmBadge()}}
 async function dmHome(msg){
@@ -400,12 +402,12 @@ async function dmSearch(){
  el.innerHTML=(data||[]).length?data.map(p=>`<button class="pl" style="width:100%;margin:5px 0" data-i="${esc(p.id)}" data-n="${esc(p.username)}" onclick="dmOpen(this.dataset.i,this.dataset.n)">${av({col:CL[gcHue(p.username)],t:gcHue(p.username)})}<b>${esc(p.username)}</b></button>`).join(''):'<p class="hint">Nenhum jogador encontrado.</p>'}
 function dmRender(){
  const l=document.getElementById('dml');if(!l)return;
- l.innerHTML=DMM.length?DMM.map(m=>{const mine=m.sender===USER.id,nm=mine?'Você':DMW.name,k=gcHue(mine?(PROF?PROF.username:'v'):DMW.name),hh=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return `<div class="msg${mine?' me':''}">${av({col:CL[k],t:k})}<div class="b"><b>${esc(nm)} · ${hh}</b>${esc(m.body)}${invBtn(m.body,new Date(m.created_at).getTime(),mine)}</div></div>`}).join(''):'<p class="hint">Nenhuma mensagem ainda. Diga oi!</p>';
+ l.innerHTML=DMM.length?DMM.map(m=>{const mine=m.sender===USER.id,nm=mine?'Você':DMW.name,k=gcHue(mine?(PROF?PROF.username:'v'):DMW.name),hh=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return `<div class="msg${mine?' me':''}">${av({col:CL[k],t:k})}<div class="b"><b>${esc(nm)} · ${hh}</b>${esc(m.body)}${invBtn(m.body,new Date(m.created_at).getTime(),mine,1)}</div></div>`}).join(''):'<p class="hint">Nenhuma mensagem ainda. Diga oi!</p>';
  l.scrollTop=l.scrollHeight}
 async function dmOpen(id,name){
  if(!sb||!USER)return;DMW={id,name};DMM=[];
  ov.style.display='block';ov.className='menu';
- ov.innerHTML=dmHd('Conversa com '+esc(name))+`<div id="dml" class="gcl"><p class="hint">Carregando...</p></div><div class="compose"><input id="dmi" maxlength="200" placeholder="Escreva uma mensagem..." autocomplete="off" onkeydown="if(event.key==='Enter')dmSend()"><button class="pri" onclick="dmSend()">Enviar</button></div><div class="row"><button onclick="dmInvite()">Convidar para jogar</button><button onclick="dmExport()">Baixar conversa</button><button onclick="dmHome()">Voltar</button></div>`;
+ ov.innerHTML=dmHd('Conversa com '+esc(name))+`<div id="dml" class="gcl"><p class="hint">Carregando...</p></div><div class="compose"><input id="dmi" maxlength="200" placeholder="Escreva uma mensagem..." autocomplete="off" onkeydown="if(event.key==='Enter')dmSend()"><button class="pri" onclick="dmSend()">Enviar</button></div><div class="row"><button class="pri" onclick="vcStart()">📞 Ligar</button><button onclick="dmInvite()">Convidar para jogar</button><button onclick="dmExport()">Baixar conversa</button><button onclick="dmHome()">Voltar</button></div>`;
  const me=USER.id,{data,error}=await sb.from('dms').select('*').or(`and(sender.eq.${me},receiver.eq.${id}),and(sender.eq.${id},receiver.eq.${me})`).order('created_at',{ascending:false}).limit(100);
  if(!DMW||DMW.id!==id)return;
  if(error){const l=document.getElementById('dml');if(l)l.innerHTML=`<div class="note">${esc(dmNote(error))}</div>`;return}
@@ -419,12 +421,85 @@ async function dmSend(){
  const{data,error}=await sb.from('dms').insert({sender:USER.id,receiver:DMW.id,body:t}).select().single();
  if(error){const l=document.getElementById('dml');if(l)l.insertAdjacentHTML('beforeend',`<div class="note">${esc(dmNote(error))}</div>`);return}
  DMM.push(data);dmRender()}
+// ===== CHAMADA DE VOZ (WebRTC; o Supabase Realtime só troca os dados de conexão) =====
+const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]; // em redes muito restritas, adicione aqui um servidor TURN
+const VCR=/^📞 Chamada de voz! Código: ([A-Z0-9]{10})$/;
+let VC=null;
+const vcCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=new Uint8Array(10);(window.crypto||window.msCrypto).getRandomValues(b);return Array.from(b,x=>a[x%a.length]).join('')};
+function vcBannerClose(){const e=document.getElementById('vcb');if(e)e.remove()}
+function vcBanner(html,ms){vcBannerClose();const e=document.createElement('div');e.id='vcb';e.className='vcb';e.innerHTML=html;document.body.appendChild(e);setTimeout(()=>{if(e.isConnected)e.remove()},ms||4500)}
+const vcNote=t=>vcBanner('<span>'+esc(t)+'</span>',5000);
+function vcStatus(t){if(VC)VC.status=t;const e=document.getElementById('vcs');if(e)e.textContent=t}
+function vcUI(){
+ let el=document.getElementById('vcp');
+ if(!VC){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='vcp';el.className='vcp';document.body.appendChild(el)}
+ el.innerHTML=`<span class="vcd${VC.live?' on':''}"></span><span class="vt"><b>${esc(VC.name||'Chamada')}</b><small id="vcs">${esc(VC.status)}</small></span><button onclick="vcMute()">${VC.muted?'Ativar mic':'Mutar'}</button><button class="pri" onclick="vcEnd()">Desligar</button>`}
+function vcSend(ev,pl){if(VC&&VC.ch)Promise.resolve(VC.ch.send({type:'broadcast',event:ev,payload:pl||{}})).catch(()=>{})}
+function vcLive(){
+ if(!VC||VC.live)return;VC.live=1;VC.t0=Date.now();clearTimeout(VC.to);vcBannerClose();
+ const f=()=>{const s=Math.floor((Date.now()-VC.t0)/1000);vcStatus('Em chamada '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
+ f();VC.tm=setInterval(()=>{if(VC)f()},1000);vcUI()}
+function vcMute(){if(!VC)return;VC.muted=!VC.muted;VC.stream.getAudioTracks().forEach(t=>t.enabled=!VC.muted);vcUI()}
+function vcEnd(remote,msg){
+ const v=VC;if(!v)return;VC=null;clearTimeout(v.to);clearInterval(v.tm);
+ if(!remote){try{Promise.resolve(v.ch.send({type:'broadcast',event:'bye',payload:{}})).catch(()=>{})}catch(e){}}
+ setTimeout(()=>{try{sb.removeChannel(v.ch)}catch(e){}},500);
+ try{v.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{v.pc.close()}catch(e){}
+ const a=document.getElementById('vca');if(a){a.srcObject=null;a.remove()}
+ vcUI();if(msg)vcNote(msg)}
+async function vcOpen(code,name,caller){
+ if(!sb||VC)return false;
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||!window.RTCPeerConnection){vcNote('Este navegador não permite chamadas de voz aqui. Abra o jogo por https (por exemplo, no GitHub Pages).');return false}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}catch(e){vcNote('Não consegui usar o microfone. Permita o acesso ao microfone e tente de novo.');return false}
+ if(VC){stream.getTracks().forEach(t=>t.stop());return false}
+ const pc=new RTCPeerConnection({iceServers:ICE}),ch=sb.channel('vc_'+code,{config:{broadcast:{self:false}}}),pend=[];
+ const v=VC={code,name,caller,pc,ch,stream,muted:false,live:0,status:caller?'Chamando...':'Conectando...',t0:0,tm:null,to:null,off:0,rd:0};
+ stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+ pc.ontrack=e=>{let a=document.getElementById('vca');if(!a){a=document.createElement('audio');a.id='vca';a.autoplay=true;document.body.appendChild(a)}a.srcObject=e.streams[0]||new MediaStream([e.track]);const pl=a.play();if(pl&&pl.catch)pl.catch(()=>{})};
+ pc.onicecandidate=e=>{if(e.candidate&&VC===v)vcSend('ice',{c:e.candidate.toJSON()})};
+ pc.onconnectionstatechange=()=>{if(VC!==v)return;const s=pc.connectionState;if(s=='connected')vcLive();else if(s=='failed'){vcStatus('Falha na conexão');setTimeout(()=>{if(VC===v)vcEnd(false,'A conexão falhou. Algumas redes bloqueiam chamadas diretas.')},1500)}else if(s=='disconnected')vcStatus('Reconectando...')};
+ const flush=()=>{v.rd=1;pend.splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}))};
+ bind(ch,{
+  ready:()=>{if(VC!==v||!v.caller||v.off)return;v.off=1;vcStatus('Conectando...');pc.createOffer().then(o=>pc.setLocalDescription(o)).then(()=>vcSend('offer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp})).catch(()=>{})},
+  offer:p=>{if(VC!==v||v.caller||typeof p.sdp!='string')return;pc.setRemoteDescription({type:'offer',sdp:p.sdp}).then(flush).then(()=>pc.createAnswer()).then(a=>pc.setLocalDescription(a)).then(()=>vcSend('answer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp})).catch(()=>{})},
+  answer:p=>{if(VC!==v||!v.caller||typeof p.sdp!='string')return;pc.setRemoteDescription({type:'answer',sdp:p.sdp}).then(flush).catch(()=>{})},
+  ice:p=>{if(VC!==v||!p.c)return;if(v.rd)pc.addIceCandidate(p.c).catch(()=>{});else pend.push(p.c)},
+  bye:()=>{if(VC===v)vcEnd(true,v.live?'A outra pessoa desligou.':'Chamada recusada.')}});
+ const ok=await new Promise(res=>{let d=0;ch.subscribe(st=>{if(d)return;if(st=='SUBSCRIBED'){d=1;res(true)}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'){d=1;res(false)}})});
+ if(!ok){if(VC===v)vcEnd(true,'Falha ao conectar ao Realtime do Supabase.');return false}
+ if(VC!==v)return false;
+ vcUI();return true}
+async function vcStart(){
+ if(!sb||!USER||!DMW)return;if(VC)return vcNote('Você já está em uma chamada.');
+ const to=DMW,code=vcCode();if(!await vcOpen(code,to.name,true))return;
+ const{data,error}=await sb.from('dms').insert({sender:USER.id,receiver:to.id,body:'📞 Chamada de voz! Código: '+code}).select().single();
+ if(error){vcEnd(true,dmNote(error));return}
+ if(DMW&&DMW.id===to.id){DMM.push(data);dmRender()}
+ if(VC&&VC.code===code)VC.to=setTimeout(()=>{if(VC&&!VC.live)vcEnd(false,'Sem resposta.')},60000)}
+async function vcAnswer(code,name){
+ if(!/^[A-Z0-9]{10}$/.test(String(code)))return;vcBannerClose();
+ if(VC)return vcNote('Você já está em uma chamada.');
+ if(!await vcOpen(code,name||'Chamada',false))return;
+ vcSend('ready',{});VC.to=setTimeout(()=>{if(VC&&!VC.live)vcEnd(false,'Não foi possível conectar.')},20000)}
+function vcDecline(code){
+ vcBannerClose();if(!sb||!/^[A-Z0-9]{10}$/.test(String(code)))return;
+ const ch=sb.channel('vc_'+code,{config:{broadcast:{self:false}}});
+ ch.subscribe(st=>{if(st=='SUBSCRIBED'){Promise.resolve(ch.send({type:'broadcast',event:'bye',payload:{}})).catch(()=>{});setTimeout(()=>{try{sb.removeChannel(ch)}catch(e){}},700)}})}
+async function vcRing(m,code){
+ let nm='Alguém';try{const r=await sb.from('profiles').select('username').eq('id',m.sender).maybeSingle();if(r&&r.data)nm=r.data.username}catch(e){}
+ if(VC||(S&&!S.over))return;
+ sfx('alarm',.3);
+ vcBanner(`<span>📞 <b>${esc(nm)}</b> está ligando...</span><button class="pri" data-c="${code}" data-n="${esc(nm)}" onclick="vcAnswer(this.dataset.c,this.dataset.n)">Atender</button><button data-c="${code}" onclick="vcDecline(this.dataset.c)">Recusar</button>`,45000)}
+addEventListener('pagehide',()=>{if(VC)vcEnd()});
 // ===== CHAT GERAL (fora de partida) =====
 let GC=null,GCM=[],GCN='',GCT=0,GCL=0;
 function dlTxt(name,lines){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}}
 const stamp=t=>t?new Date(t).toLocaleString([],{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 const INV=/^🎮 Convite para jogar! Sala: ([A-Z]{4})$/;
-function invBtn(body,at,mine){const m=INV.exec(String(body));if(!m)return '';
+function invBtn(body,at,mine,dm){const v=dm&&VCR.exec(String(body));
+ if(v){if(mine)return '<br><small>Você ligou.</small>';if(Date.now()-at>60000)return '<br><small>Chamada perdida.</small>';return `<br><button class="pri" onclick="vcAnswer('${v[1]}',DMW&&DMW.name)">Atender</button>`}
+ const m=INV.exec(String(body));if(!m)return '';
  if(mine)return '<br><small>Sala criada. Você é o anfitrião.</small>';
  if(Date.now()-at>900000)return '<br><small>Convite expirado.</small>';
  return `<br><button class="pri" onclick="joinInvite('${m[1]}')">Entrar na sala ${m[1]}</button>`}
