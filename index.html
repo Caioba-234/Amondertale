@@ -276,7 +276,7 @@ function nearB(c,d){return near(c,S.bodies.filter(b=>roomIdx(b)==roomIdx(c)),d)}
 const SUPABASE_URL='https://mcxaokbuseavrneybwpu.supabase.co';
 const SUPABASE_KEY='sb_publishable_DVPEu38CIw2HRl7Gow-O-A_3koYpfzW';
 let sb=null,USER=null,PROF=null,GUEST=0,RECOVERY=0,INITDONE=0,FE='';
-try{if(window.supabase&&!SUPABASE_URL.startsWith('COLE')){sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{realtime:{params:{eventsPerSecond:40}}});sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=1;if(INITDONE)newPassScreen()}})}}catch(e){console.error(e)}
+try{if(window.supabase&&!SUPABASE_URL.startsWith('COLE')){sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{realtime:{params:{eventsPerSecond:40}}});sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=1;if(INITDONE)newPassScreen()}else if(INITDONE&&!RECOVERY&&USER&&ses&&ses.user&&ses.user.id!==USER.id&&(ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'||ev==='USER_UPDATED'))setTimeout(()=>adoptUser(ses.user),0)})}}catch(e){console.error(e)}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const val=id=>document.getElementById(id).value;
 function tr(m){m=String(m);if(/failed to fetch|networkerror|load failed|fetch failed/i.test(m))return 'Não foi possível conectar ao servidor (Supabase). Verifique sua internet, desative bloqueadores de anúncio e confira se o projeto do Supabase não está pausado. Enquanto isso, use Jogar sem conta.';if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';if(/already registered/i.test(m))return 'Este e-mail já está cadastrado.';if(/Email not confirmed/i.test(m))return 'Confirme seu e-mail antes de entrar.';if(/valid email/i.test(m))return 'E-mail inválido.';if(/rate limit/i.test(m))return 'Muitas tentativas. Aguarde um pouco.';if(/only request this after (\d+)/i.test(m))return 'Aguarde '+m.match(/after (\d+)/i)[1]+' segundos para pedir outro e-mail.';if(/different from the old/i.test(m))return 'A nova senha precisa ser diferente da antiga.';if(/session missing|expired|invalid.*token/i.test(m))return 'O link expirou ou já foi usado. Peça um novo e-mail.';if(/not authorized/i.test(m))return 'Este e-mail não está autorizado a receber mensagens (configure o SMTP no Supabase).';if(/at least 6/i.test(m))return 'A senha precisa ter pelo menos 6 caracteres.';return m}
@@ -367,7 +367,21 @@ async function showMyRank(){
 // ===== MENSAGENS PRIVADAS (jogador com conta para jogador com conta) =====
 let DM=null,DMU=0,DMW=null,DMM=[],DMT=0;
 const dmHd=t=>'<div class="hero"><div class="logo">'+HEART+'<h2>'+t+'</h2></div></div>';
-const dmNote=e=>/relation|does not exist|schema cache|dms/i.test(String(e&&e.message||e))?'As mensagens privadas ainda não foram configuradas no servidor (tabela dms).':String(e&&e.message||e);
+const dmNote=e=>{const m=String(e&&e.message||e);
+ if(/Could not find the table|schema cache|relation .* does not exist/i.test(m))return 'As mensagens privadas ainda não foram configuradas no servidor (tabela dms).';
+ if(/row-level security|permission denied|42501/i.test(m))return 'O servidor recusou o envio por permissão (RLS da tabela dms). Se outra conta entrou em outra aba deste navegador, recarregue e entre de novo. Detalhe: '+m;
+ if(/jwt|expired/i.test(m))return 'Sua sessão expirou. Entre de novo.';
+ return m};
+async function adoptUser(u){
+ if(!u||(USER&&USER.id===u.id))return;
+ dmStop();if(VC)vcEnd();USER=u;PROF=null;try{await loadProf()}catch(e){}
+ vcBanner('<span>Outra aba deste navegador entrou com a conta <b>'+esc(PROF?PROF.username:'')+'</b>. O navegador usa uma conta por vez; para testar duas contas ao mesmo tempo, use dois navegadores ou uma janela anônima.</span>',14000);
+ if(!S||S.over)menu()}
+async function sessSync(){
+ try{const r=await sb.auth.getSession(),u=r&&r.data&&r.data.session&&r.data.session.user;
+  if(!u){USER=null;PROF=null;dmStop();GUEST=0;if(!S||S.over)authScreen('in','Sua sessão acabou. Entre de novo.');return false}
+  if(USER&&u.id!==USER.id){await adoptUser(u);return false}}catch(e){}
+ return true}
 function dmBadge(){const b=document.getElementById('dmb');if(b)b.textContent='Mensagens'+(DMU?' ('+DMU+')':'')}
 async function dmStart(){
  if(!sb||!USER||DM)return;DM=1;
@@ -415,7 +429,7 @@ async function dmOpen(id,name){
  const un=DMM.filter(m=>m.receiver===me&&!m.read).length;
  if(un){DMU=Math.max(0,DMU-un);await sb.from('dms').update({read:true}).eq('receiver',me).eq('sender',id).eq('read',false)}}
 async function dmSend(){
- const i=document.getElementById('dmi');if(!i||!DMW)return;
+ const i=document.getElementById('dmi');if(!i||!DMW)return;if(!await sessSync())return;
  const t=String(i.value).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,200);if(!t)return;
  const now=performance.now();if(now-DMT<700)return;DMT=now;i.value='';
  const{data,error}=await sb.from('dms').insert({sender:USER.id,receiver:DMW.id,body:t}).select().single();
@@ -471,7 +485,7 @@ async function vcOpen(code,name,caller){
  if(VC!==v)return false;
  vcUI();return true}
 async function vcStart(){
- if(!sb||!USER||!DMW)return;if(VC)return vcNote('Você já está em uma chamada.');
+ if(!sb||!USER||!DMW)return;if(!await sessSync())return;if(VC)return vcNote('Você já está em uma chamada.');
  const to=DMW,code=vcCode();if(!await vcOpen(code,to.name,true))return;
  const{data,error}=await sb.from('dms').insert({sender:USER.id,receiver:to.id,body:'📞 Chamada de voz! Código: '+code}).select().single();
  if(error){vcEnd(true,dmNote(error));return}
@@ -500,7 +514,9 @@ async function vcCallPlayer(id,name){
  if(VC&&VC.code===code)VC.to=setTimeout(()=>{if(VC&&!VC.live)vcEnd(false,'Sem resposta.')},60000)}
 function vcPeople(){
  const old=document.getElementById('vcm');if(old){old.remove();return}
- if(!NET||!S)return;
+
+ if(!S)return;
+ if(!NET){vcBanner('<span>Chamada de voz entre jogadores só funciona em partida online. Em partida contra bots, ligue pelas Mensagens (📞 Ligar) com quem tem conta.</span>',7000);return}
  const L=S.ch.map((c,i)=>({c,i,id:NET.ids&&NET.ids[i]})).filter(o=>o.i!==ME&&o.id&&o.c.p);
  const e=document.createElement('div');e.id='vcm';e.className='vcb';
  e.innerHTML=(L.length?'<b>Ligar para:</b>'+L.map(o=>`<button data-i="${esc(o.id)}" data-n="${esc(o.c.n)}" onclick="vcPick(this)">📞 ${esc(o.c.n)}</button>`).join(''):'<span>Não há outros jogadores online nesta partida.</span>')+'<button onclick="this.parentNode.remove()">Fechar</button>';
@@ -523,7 +539,7 @@ function gcInvite(){
  if(!GC)return;const code=rcode(),t='🎮 Convite para jogar! Sala: '+code,n=gcName();
  gcAdd({n,t,me:1});Promise.resolve(GC.send({type:'broadcast',event:'msg',payload:{n,t}})).catch(()=>{});createRoom(code)}
 async function dmInvite(){
- if(!DMW)return;const code=rcode(),body='🎮 Convite para jogar! Sala: '+code;
+ if(!DMW||!await sessSync())return;const code=rcode(),body='🎮 Convite para jogar! Sala: '+code;
  const{error}=await sb.from('dms').insert({sender:USER.id,receiver:DMW.id,body});
  if(error){const l=document.getElementById('dml');if(l)l.insertAdjacentHTML('beforeend',`<div class="note">${esc(dmNote(error))}</div>`);return}
  createRoom(code)}
@@ -621,7 +637,7 @@ function send(ev,pl){if(NET&&NET.ch)Promise.resolve(NET.ch.send({type:'broadcast
 function bind(ch,map){for(const ev in map)ch.on('broadcast',{event:ev},m=>{try{map[ev](m.payload||{})}catch(e){console.error(e)}})}
 function nameNow(){const e=document.getElementById('on');return cleanName(PROF?PROF.username:(e&&e.value)||(USER?USER.email.split('@')[0]:''))||'Jogador'}
 let LVT=0;
-function lvUpd(){const b=document.getElementById('lv');if(b)b.hidden=!(S&&!S.over);const v=document.getElementById('vcg');if(v)v.hidden=!(S&&!S.over&&NET)}
+function lvUpd(){const b=document.getElementById('lv');if(b)b.hidden=!(S&&!S.over);const v=document.getElementById('vcg');if(v)v.hidden=!(S&&!S.over&&sb)}
 function lvReset(){clearTimeout(LVT);LVT=0;const b=document.getElementById('lv');if(b){b.textContent='Abandonar partida';b.classList.remove('pri')}}
 function leaveGame(){
  if(!S||S.over)return;const b=document.getElementById('lv');
