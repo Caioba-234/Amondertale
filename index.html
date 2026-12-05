@@ -91,7 +91,7 @@ button.lnk{background:none;border:none;color:var(--mute);text-decoration:underli
 .rv small{color:var(--mute);opacity:1;font-weight:700}
 .rv.k{border-color:var(--soul)}.rv.k small{color:#ff9fb0}.rv.d{border-color:var(--amber)}.rv.d small{color:var(--amber)}
 .rv.dead{opacity:.7}
-.vcb{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;background:rgba(32,26,64,.97);border:1.5px solid var(--amber);border-radius:14px;padding:6px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font:700 13.5px 'Nunito',system-ui,sans-serif;max-width:92vw}.vcb button{margin:2px}.vcp{position:fixed;top:12px;right:12px;z-index:55;display:flex;align-items:center;gap:8px;background:rgba(32,26,64,.95);border:1px solid var(--crystal);border-radius:14px;padding:6px 8px 6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);font:700 13px 'Nunito',system-ui,sans-serif}.vcp button{margin:0;padding:6px 10px;font-size:12.5px}.vcp .vt{display:flex;flex-direction:column;line-height:1.2}.vcd{width:10px;height:10px;border-radius:50%;background:#ffbe55;flex:none}.vcd.on{background:#63e6d2;box-shadow:0 0 10px #63e6d2}
+.vcb{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;background:rgba(32,26,64,.97);border:1.5px solid var(--amber);border-radius:14px;padding:6px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font:700 13.5px 'Nunito',system-ui,sans-serif;max-width:92vw}.vcb button{margin:2px}.vcc{margin:0 0 0 4px;padding:4px 9px;font-size:13px}.vcp{position:fixed;top:12px;right:12px;z-index:55;display:flex;align-items:center;gap:8px;background:rgba(32,26,64,.95);border:1px solid var(--crystal);border-radius:14px;padding:6px 8px 6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);font:700 13px 'Nunito',system-ui,sans-serif}.vcp button{margin:0;padding:6px 10px;font-size:12.5px}.vcp .vt{display:flex;flex-direction:column;line-height:1.2}.vcd{width:10px;height:10px;border-radius:50%;background:#ffbe55;flex:none}.vcd.on{background:#63e6d2;box-shadow:0 0 10px #63e6d2}
 .vc.sel{border-color:var(--amber);background:#3a2f6b;box-shadow:0 0 0 2px rgba(255,190,85,.3)}.vc:disabled{opacity:.4;cursor:default;transform:none}.note kbd{font:600 12px 'Pixelify Sans',ui-monospace,monospace;background:#241d4a;color:var(--bone);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:1px 7px;margin:0 2px}.tutnav{position:sticky;bottom:-22px;margin-top:10px;padding:8px 0 4px;background:linear-gradient(rgba(10,7,22,0),rgba(10,7,22,.95) 35%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
 .ejc{width:100%;max-width:440px;aspect-ratio:16/9;display:block;margin:8px auto;border-radius:14px;border:1px solid var(--line);background:#07050f}.ejh{visibility:hidden}
 .keys{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:12px;color:var(--mute);font-size:13px;font-weight:600}
@@ -142,7 +142,7 @@ button.lnk{background:none;border:none;color:var(--mute);text-decoration:underli
 .tb.main{width:84px;height:84px;background:rgba(255,61,94,.85);border-color:#ff93a6;font-size:15px}
 .tphint{position:fixed;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom,0px));text-align:center;pointer-events:none;color:#ffd27a;font:700 12px 'Nunito',sans-serif;text-shadow:0 1px 3px #000;z-index:30}
 </style></head><body>
-<div class="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff3d5e" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><h1>Among Monstros</h1><button id="lv" hidden onclick="leaveGame()">Abandonar partida</button></div>
+<div class="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff3d5e" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><h1>Among Monstros</h1><button id="vcg" hidden onclick="vcPeople()">📞 Voz</button><button id="lv" hidden onclick="leaveGame()">Abandonar partida</button></div>
 <div id="w"><canvas id="c" width="800" height="500"></canvas><div id="ov"><p class="sub">Carregando o jogo...</p></div><div id="tc" hidden><div id="tcl"></div><input id="tci" maxlength="100" placeholder="Chat da dupla: Enter envia, Esc fecha" autocomplete="off" onkeydown="tcKey(event)"></div></div>
 <div class="keys"><span><kbd>WASD</kbd>mover</span><span><kbd>E</kbd>tarefa (segure), enigma da porta ou botão central</span><span><kbd>R</kbd>reportar corpo</span><span><kbd>F</kbd>investigar (detetive)</span><span><kbd>Espaço</kbd>eliminar (assassino)</span><span><kbd>Q</kbd>transformar (metamorfo)</span><span><kbd>V</kbd>dutos (assassinos)</span><span><kbd>T</kbd>chat da dupla</span><span><kbd>Mouse</kbd>mirar e atirar (detetive sempre; assassino no modo com arma)</span><span><kbd>M</kbd>som</span></div>
 <div id="tp"><div id="joy"><div id="knob"></div></div><div id="tpb"></div></div><div class="tphint" id="tph" hidden>Toque na tela para mirar e atirar</div>
@@ -488,9 +488,24 @@ function vcDecline(code){
  ch.subscribe(st=>{if(st=='SUBSCRIBED'){Promise.resolve(ch.send({type:'broadcast',event:'bye',payload:{}})).catch(()=>{});setTimeout(()=>{try{sb.removeChannel(ch)}catch(e){}},700)}})}
 async function vcRing(m,code){
  let nm='Alguém';try{const r=await sb.from('profiles').select('username').eq('id',m.sender).maybeSingle();if(r&&r.data)nm=r.data.username}catch(e){}
- if(VC||(S&&!S.over))return;
- sfx('alarm',.3);
+ vcRingUI(code,nm)}
+function vcRingUI(code,nm){
+ if(VC)return;sfx('alarm',.3);
  vcBanner(`<span>📞 <b>${esc(nm)}</b> está ligando...</span><button class="pri" data-c="${code}" data-n="${esc(nm)}" onclick="vcAnswer(this.dataset.c,this.dataset.n)">Atender</button><button data-c="${code}" onclick="vcDecline(this.dataset.c)">Recusar</button>`,45000)}
+function vcInv(p){if(!NET||!p||p.to!==NET.id||!/^[A-Z0-9]{10}$/.test(String(p.code)))return;vcRingUI(String(p.code),cleanName(p.n)||'Jogador')}
+async function vcCallPlayer(id,name){
+ if(!NET||!sb||!id||id===NET.id)return;if(VC)return vcNote('Você já está em uma chamada.');
+ const code=vcCode();if(!await vcOpen(code,name||'Jogador',true))return;
+ send('vcinv',{to:id,code,n:NET?NET.name:'Jogador'});
+ if(VC&&VC.code===code)VC.to=setTimeout(()=>{if(VC&&!VC.live)vcEnd(false,'Sem resposta.')},60000)}
+function vcPeople(){
+ const old=document.getElementById('vcm');if(old){old.remove();return}
+ if(!NET||!S)return;
+ const L=S.ch.map((c,i)=>({c,i,id:NET.ids&&NET.ids[i]})).filter(o=>o.i!==ME&&o.id&&o.c.p);
+ const e=document.createElement('div');e.id='vcm';e.className='vcb';
+ e.innerHTML=(L.length?'<b>Ligar para:</b>'+L.map(o=>`<button data-i="${esc(o.id)}" data-n="${esc(o.c.n)}" onclick="vcPick(this)">📞 ${esc(o.c.n)}</button>`).join(''):'<span>Não há outros jogadores online nesta partida.</span>')+'<button onclick="this.parentNode.remove()">Fechar</button>';
+ document.body.appendChild(e)}
+function vcPick(b){const e=document.getElementById('vcm');if(e)e.remove();vcCallPlayer(b.dataset.i,b.dataset.n)}
 addEventListener('pagehide',()=>{if(VC)vcEnd()});
 // ===== CHAT GERAL (fora de partida) =====
 let GC=null,GCM=[],GCN='',GCT=0,GCL=0;
@@ -606,7 +621,7 @@ function send(ev,pl){if(NET&&NET.ch)Promise.resolve(NET.ch.send({type:'broadcast
 function bind(ch,map){for(const ev in map)ch.on('broadcast',{event:ev},m=>{try{map[ev](m.payload||{})}catch(e){console.error(e)}})}
 function nameNow(){const e=document.getElementById('on');return cleanName(PROF?PROF.username:(e&&e.value)||(USER?USER.email.split('@')[0]:''))||'Jogador'}
 let LVT=0;
-function lvUpd(){const b=document.getElementById('lv');if(b)b.hidden=!(S&&!S.over)}
+function lvUpd(){const b=document.getElementById('lv');if(b)b.hidden=!(S&&!S.over);const v=document.getElementById('vcg');if(v)v.hidden=!(S&&!S.over&&NET)}
 function lvReset(){clearTimeout(LVT);LVT=0;const b=document.getElementById('lv');if(b){b.textContent='Abandonar partida';b.classList.remove('pri')}}
 function leaveGame(){
  if(!S||S.over)return;const b=document.getElementById('lv');
@@ -677,9 +692,9 @@ function lobbyDuos(){
  if(NET.mode=='normal')return [];
  const names=[NET.name,...Object.values(NET.peers).sort((a,b)=>a.slot-b.slot).map(q=>q.name)],nh=names.length;
  return makeDuos(NET.mode,nh,8-nh).map((d,k)=>({a:names[d[0]]||'Bot',b:names[d[1]]||'Bot',t:(NET.types||[])[k]||'m'}))}
-function plist(){const L=[{n:NET.name,s:NET.skin,id:''}];Object.entries(NET.peers).sort((a,b)=>a[1].slot-b[1].slot).forEach(e=>L.push({n:e[1].name,s:e[1].skin,id:e[0]}));return L}
+function plist(){const L=[{n:NET.name,s:NET.skin,id:NET.id}];Object.entries(NET.peers).sort((a,b)=>a[1].slot-b[1].slot).forEach(e=>L.push({n:e[1].name,s:e[1].skin,id:e[0]}));return L}
 function bcastLobby(){send('lobby',{list:plist(),mode:NET.mode,duos:lobbyDuos(),map:SELMAP})}
-function listHtml(L,duo){return '<div class="plist">'+L.map((q,i)=>{const k=(q.s|0)&7;return `<div class="pl">${av({col:CL[k],t:k})}<b>${esc(q.n)}</b>${i?'':'<span class="bd host">anfitrião</span>'}<span class="bd">${esc(SKNAME()[k])}</span></div>`}).join('')+'</div>'}
+function listHtml(L,duo){return '<div class="plist">'+L.map((q,i)=>{const k=(q.s|0)&7;return `<div class="pl">${av({col:CL[k],t:k})}<b>${esc(q.n)}</b>${i?'':'<span class="bd host">anfitrião</span>'}<span class="bd">${esc(SKNAME()[k])}</span>${q.id&&NET&&q.id!==NET.id?`<button class="vcc" title="Ligar por voz" data-i="${esc(q.id)}" data-n="${esc(q.n)}" onclick="vcCallPlayer(this.dataset.i,this.dataset.n)">📞</button>`:''}</div>`}).join('')+'</div>'}
 function duoHtml(rows,edit){return '<h3>Duplas</h3><div class="plist">'+rows.map((r,k)=>`<div class="pl duo"><div class="dn"><b>Dupla ${k+1}</b><small>${esc(r.a)} e ${esc(r.b)}</small></div>${edit?'<div class="pfs">'+Object.keys(DT).map(t=>`<button class="pf${r.t==t?' sel':''}" onclick="setDuoType(${k},'${t}')">${DT[t]}</button>`).join('')+'</div>':`<span class="bd">${DT[r.t]}</span>`}</div>`).join('')+'</div><p class="hint">'+rows.map(r=>DTD[r.t]).filter((v,i,a)=>a.indexOf(v)==i).join('. ')+'. O papel de cada um é sorteado dentro da dupla.</p>'}
 function roomHero(sub){return `<div class="hero"><div class="logo">${HEART}<h2>Sala</h2></div><div class="codebig">${esc(NET.code)}</div><p class="sub">${sub}</p></div>`}
 function guestWait(){if(NET&&NET.auto)return autoScreen();ov.style.display='block';ov.className='menu';
@@ -690,7 +705,7 @@ function lobby(){if(NET&&NET.auto)return autoScreen();const n=Object.keys(NET.pe
 function createRoom(c0,auto){
  const name=nameNow(),code=c0||rcode();
  const ch=sb.channel('mm_'+code,{config:{broadcast:{self:false}}});
- NET={host:true,auto:!!auto,code,ch,name,peers:{},idx:null,lastIn:{},n:1,acc:0,mode:'normal',types:['k','d','m']};NET.skin=freeSkin(MYSKIN());
+ NET={host:true,id:Math.random().toString(36).slice(2,10),auto:!!auto,code,ch,name,peers:{},idx:null,lastIn:{},n:1,acc:0,mode:'normal',types:['k','d','m']};NET.skin=freeSkin(MYSKIN());
  const slotOf=id=>NET.idx?NET.idx[id]:undefined;
  bind(ch,{
   join:p=>{if(S||typeof p.id!='string'||p.id.length>20)return;
@@ -702,6 +717,7 @@ function createRoom(c0,auto){
    send('welcome',{id:p.id,name:NET.name});normTypes(0);lobby();bcastLobby();if(NET.auto)setTimeout(startOnline,700)},
   say:p=>{const i=slotOf(p.id);if(i===undefined)return;NET.lastIn[i]=performance.now();if(S&&S.meet==1&&S.ch[i]&&typeof p.t=='string')chatMsg(S.ch[i],p.t)},
   leave:p=>{if(!S&&NET.peers[p.id]){delete NET.peers[p.id];normTypes(0);lobby();bcastLobby()}},
+  vcinv:vcInv,
   skin:p=>{const q=NET.peers[p.id];if(!q||S)return;const v=p.s|0;if(v>=0&&v<8&&v!==NET.skin&&!Object.values(NET.peers).some(o=>o!==q&&o.skin===v))q.skin=v;lobby();bcastLobby()},
   in:p=>{const i=slotOf(p.id);if(i===undefined||!S)return;NET.lastIn[i]=performance.now();S.rin=S.rin||{};S.rin[i]={dx:Math.max(-1,Math.min(1,+p.dx||0)),dy:Math.max(-1,Math.min(1,+p.dy||0)),e:p.e?1:0}},
   act:p=>{const i=slotOf(p.id);if(i===undefined)return;NET.lastIn[i]=performance.now();if(S&&S.ch[i]&&['r','f',' '].includes(p.k))act(S.ch[i],p.k)},
@@ -722,7 +738,7 @@ function joinRoom(c0,auto){
   welcome:p=>{if(!NET||p.id!==NET.id)return;NET.ok=1;clearTimeout(NET.to);NET.hostName=cleanName(p.name);guestWait()},
   full:p=>{if(!NET||p.id!==NET.id)return;clearTimeout(NET.to);backMenu();onlineMenu('A sala está cheia (máximo de '+MAXP+' jogadores).')},
   lobby:p=>{if(!NET||S)return;NET.list=(Array.isArray(p.list)?p.list:[]).slice(0,MAXP).map(q=>({n:cleanName(q.n),s:Number.isInteger(q.s)?q.s&7:0,id:String(q.id||'').slice(0,20)}));if([0,1,2].includes(p.map)&&p.map!==MAPID){SELMAP=p.map;loadMap(p.map)}NET.mode=['normal','duo','dvd'].includes(p.mode)?p.mode:'normal';NET.duoRows=(Array.isArray(p.duos)?p.duos:[]).slice(0,3).map(d=>({a:cleanName(d&&d.a),b:cleanName(d&&d.b),t:d&&['k','m','d'].includes(d.t)?d.t:'m'}));if(NET.ok)guestWait()},
-  start:initGuest,snap:onSnap,
+  start:initGuest,snap:onSnap,vcinv:vcInv,
   tf:p=>{if(S)onTf(+p.x||0,+p.y||0)},
   shot:p=>{if(S)onShot(+p.x0||0,+p.y0||0,+p.x1||0,+p.y1||0)},
   vt:p=>{if(S)onVent(+p.x||0,+p.y||0)},
@@ -759,9 +775,9 @@ function startOnline(){
  const names=[NET.name,...ps.map(e=>e[1].name)].map(u).concat(skl.slice(nh).map(i=>SKNAME()[i]).map(u));
  if(MAPID!=SELMAP)loadMap(SELMAP);const ch=mkChars(names,nh);ch.forEach((c,i)=>{c.t=skl[i];c.col=CL[skl[i]]});let duos=null;
  if(NET.mode&&NET.mode!='normal'){if(NET.mode=='dvd'&&nh>4)return;duos=makeDuos(NET.mode,nh,ch.length-nh);assignDuoRoles(ch,duos,NET.types||[],{})}else pickRoles(ch,nh);
- NET.idx={};ps.forEach((e,i)=>NET.idx[e[0]]=i+1);NET.n=nh;NET.lastIn={};for(let i=1;i<nh;i++)NET.lastIn[i]=performance.now();
+ NET.idx={};ps.forEach((e,i)=>NET.idx[e[0]]=i+1);NET.ids=[NET.id];ps.forEach((e,i)=>NET.ids[i+1]=e[0]);NET.n=nh;NET.lastIn={};for(let i=1;i<nh;i++)NET.lastIn[i]=performance.now();
  ME=0;S=newS(ch);S.rin={};S.duos=duos||[];S.gun=!!(NET.gun&&(!NET.mode||NET.mode=='normal'));if(S.gun)ch.forEach(c=>{if(c.role=='k'){c.ammo=3;c.gcd=0}});spread();ov.style.display='none';
- send('start',{map:MAPID,gun:S.gun?1:0,ch:ch.map(c=>({n:c.n,col:c.col,t:c.t,role:c.role,sub:c.sub,p:c.p?1:0,x:c.x,y:c.y})),slots:NET.idx,mine:ch.slice(0,nh).map(c=>c.mine),partner:ch.map(c=>c.partner),duos:duos||[]});
+ send('start',{hid:NET.id,map:MAPID,gun:S.gun?1:0,ch:ch.map(c=>({n:c.n,col:c.col,t:c.t,role:c.role,sub:c.sub,p:c.p?1:0,x:c.x,y:c.y})),slots:NET.idx,mine:ch.slice(0,nh).map(c=>c.mine),partner:ch.map(c=>c.partner),duos:duos||[]});
  toast(roleMsg(ch[0].role,ch[0].sub)+pmsg(ch[0]))}
 function pickRoles(ch,n){
  const pool=ch.slice(),k=rnd(pool);pool.splice(pool.indexOf(k),1);const d=rnd(pool);
@@ -769,7 +785,7 @@ function pickRoles(ch,n){
  ch.forEach((c,i)=>{if(i>=n)return;if(c.role=='k'&&Math.random()<.5)c.sub='s';if(c.role=='m'&&Math.random()<.3)c.sub='v'})}
 function initGuest(p){
  if(!NET||NET.host||!Array.isArray(p.ch)||p.ch.length!=8)return;
- const mi=p.slots&&Number.isInteger(p.slots[NET.id])?p.slots[NET.id]:-1;if(mi<1||mi>4)return;ME=mi;loadMap(p.map===1||p.map===2?p.map:0);SELMAP=MAPID;
+ const mi=p.slots&&Number.isInteger(p.slots[NET.id])?p.slots[NET.id]:-1;if(mi<1||mi>4)return;ME=mi;NET.ids=[String(p.hid||'').slice(0,20)];Object.keys(p.slots||{}).forEach(k=>{const j=p.slots[k];if(Number.isInteger(j)&&j>0&&j<8)NET.ids[j]=k});loadMap(p.map===1||p.map===2?p.map:0);SELMAP=MAPID;
  const ch=p.ch.map((c,i)=>({n:cleanName(c.n)||'?',col:okCol(c.col),t:(c.t|0)%8,role:['m','k','d'].includes(c.role)?c.role:'m',sub:['s','v'].includes(c.sub)?c.sub:'',dg:-1,tf:0,tfTo:-1,kcd:0,partner:-1,vent:0,va:0,vto:-1,vt:0,p:!!c.p,x:+c.x||800,y:+c.y||500,gx:+c.x||800,gy:+c.y||500,alive:1,done:ST.map(()=>0),mine:ST.map(()=>0)}));
  (Array.isArray(p.mine)?p.mine:[]).forEach((m,i)=>{if(ch[i]&&Array.isArray(m))ch[i].mine=ST.map((_,k)=>m[k]?1:0)});
  (Array.isArray(p.partner)?p.partner:[]).forEach((pt,i)=>{if(ch[i]&&Number.isInteger(pt)&&pt>=0&&pt<8)ch[i].partner=pt});
