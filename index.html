@@ -91,6 +91,7 @@ button.lnk{background:none;border:none;color:var(--mute);text-decoration:underli
 .rv small{color:var(--mute);opacity:1;font-weight:700}
 .rv.k{border-color:var(--soul)}.rv.k small{color:#ff9fb0}.rv.d{border-color:var(--amber)}.rv.d small{color:var(--amber)}
 .rv.dead{opacity:.7}
+.gifp{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;background:rgba(32,26,64,.98);border:1.5px solid var(--amber);border-radius:16px;padding:10px 12px;box-shadow:0 12px 40px rgba(0,0,0,.6);width:min(520px,94vw);max-height:62vh;overflow:auto;text-align:center;font:700 13px 'Nunito',system-ui,sans-serif}.gifg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:8px 0}.gifb{padding:2px;margin:0;border-radius:12px;background:#140f2b}.gifb canvas{width:80px;height:80px;display:block;margin:auto}canvas.gifc{display:block;width:96px;height:96px}
 .vcb{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;background:rgba(32,26,64,.97);border:1.5px solid var(--amber);border-radius:14px;padding:6px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font:700 13.5px 'Nunito',system-ui,sans-serif;max-width:92vw}.vcb button{margin:2px}.vcc{margin:0 0 0 4px;padding:4px 9px;font-size:13px}.vcp{position:fixed;top:12px;right:12px;z-index:55;display:flex;align-items:center;gap:8px;background:rgba(32,26,64,.95);border:1px solid var(--crystal);border-radius:14px;padding:6px 8px 6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);font:700 13px 'Nunito',system-ui,sans-serif}.vcp button{margin:0;padding:6px 10px;font-size:12.5px}.vcp .vt{display:flex;flex-direction:column;line-height:1.2}.vcd{width:10px;height:10px;border-radius:50%;background:#ffbe55;flex:none}.vcd.on{background:#63e6d2;box-shadow:0 0 10px #63e6d2}
 .vc.sel{border-color:var(--amber);background:#3a2f6b;box-shadow:0 0 0 2px rgba(255,190,85,.3)}.vc:disabled{opacity:.4;cursor:default;transform:none}.note kbd{font:600 12px 'Pixelify Sans',ui-monospace,monospace;background:#241d4a;color:var(--bone);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:1px 7px;margin:0 2px}.tutnav{position:sticky;bottom:-22px;margin-top:10px;padding:8px 0 4px;background:linear-gradient(rgba(10,7,22,0),rgba(10,7,22,.95) 35%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
 .ejc{width:100%;max-width:440px;aspect-ratio:16/9;display:block;margin:8px auto;border-radius:14px;border:1px solid var(--line);background:#07050f}.ejh{visibility:hidden}
@@ -287,7 +288,7 @@ async function loadProf(){
  let{data}=await sb.from('profiles').select('*').eq('id',USER.id).maybeSingle();
  if(!data){const u=(USER.user_metadata&&USER.user_metadata.username)||USER.email.split('@')[0];
   const r=await sb.from('profiles').upsert({id:USER.id,username:u}).select().maybeSingle();data=r.data}
- PROF=data;try{await xmLoad()}catch(e){}}
+ PROF=data;try{await xmLoad()}catch(e){}try{await grLoad()}catch(e){}}
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff3d5e" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 const SIREN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff3d5e" d="M12 3a6 6 0 0 0-6 6v6H4v3h16v-3h-2V9a6 6 0 0 0-6-6zm-1 5h2v5h-2z"/></svg>';
 const RLS={m:'Monstro',k:'Assassino',d:'Detetive'};
@@ -342,7 +343,7 @@ async function doLogin(){
  const{data,error}=await sb.auth.signInWithPassword({email:val('ae').trim(),password:val('ap')});
  if(error)return authScreen('in',esc(tr(error.message)));
  USER=data.user;await loadProf();menu()}
-async function logout(){if(VC)vcEnd();XM=null;dmStop();await sb.auth.signOut();USER=null;PROF=null;GUEST=0;menu()}
+async function logout(){if(VC)vcEnd();XM=null;GR=null;dmStop();await sb.auth.signOut();USER=null;PROF=null;GUEST=0;menu()}
 async function saveStats(win){
  if(!sb||!USER||!PROF||S.saved)return;S.saved=1;PROF.games++;if(win)PROF.wins++;
  const{error}=await sb.from('profiles').update({games:PROF.games,wins:PROF.wins}).eq('id',USER.id);if(error)console.error(error)}
@@ -406,7 +407,7 @@ async function dmHome(msg){
   const ids=Object.keys(g).slice(0,30),el=document.getElementById('dmc');if(!el)return;
   if(!ids.length){el.innerHTML='<p class="hint">Nenhuma conversa ainda. Busque um jogador acima.</p>';return}
   const{data:ps}=await sb.from('profiles').select('id,username').in('id',ids),nm={};(ps||[]).forEach(p=>nm[p.id]=p.username);
-  el.innerHTML=ids.map(i=>`<button class="pl" style="width:100%;margin:5px 0" data-i="${esc(i)}" data-n="${esc(nm[i]||'Jogador')}" onclick="dmOpen(this.dataset.i,this.dataset.n)">${av({col:CL[gcHue(nm[i]||i)],t:gcHue(nm[i]||i)})}<b>${esc(nm[i]||'Jogador')}<br><small>${esc(String(g[i].last).slice(0,40))}</small></b>${g[i].n?`<span class="bd ok">${g[i].n} nova(s)</span>`:''}</button>`).join('')
+  el.innerHTML=ids.map(i=>`<button class="pl" style="width:100%;margin:5px 0" data-i="${esc(i)}" data-n="${esc(nm[i]||'Jogador')}" onclick="dmOpen(this.dataset.i,this.dataset.n)">${av({col:CL[gcHue(nm[i]||i)],t:gcHue(nm[i]||i)})}<b>${esc(nm[i]||'Jogador')}<br><small>${esc(gifPrev(g[i].last).slice(0,40))}</small></b>${g[i].n?`<span class="bd ok">${g[i].n} nova(s)</span>`:''}</button>`).join('')
  }catch(e){const el=document.getElementById('dmc');if(el)el.innerHTML=`<div class="note">${esc(dmNote(e))}</div>`}}
 async function dmSearch(){
  const q=cleanName(val('dmq')),el=document.getElementById('dmr');if(!el)return;
@@ -416,12 +417,12 @@ async function dmSearch(){
  el.innerHTML=(data||[]).length?data.map(p=>`<button class="pl" style="width:100%;margin:5px 0" data-i="${esc(p.id)}" data-n="${esc(p.username)}" onclick="dmOpen(this.dataset.i,this.dataset.n)">${av({col:CL[gcHue(p.username)],t:gcHue(p.username)})}<b>${esc(p.username)}</b></button>`).join(''):'<p class="hint">Nenhum jogador encontrado.</p>'}
 function dmRender(){
  const l=document.getElementById('dml');if(!l)return;
- l.innerHTML=DMM.length?DMM.map(m=>{const mine=m.sender===USER.id,nm=mine?'Você':DMW.name,k=gcHue(mine?(PROF?PROF.username:'v'):DMW.name),hh=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return `<div class="msg${mine?' me':''}">${av({col:CL[k],t:k})}<div class="b"><b>${esc(nm)} · ${hh}</b>${esc(m.body)}${invBtn(m.body,new Date(m.created_at).getTime(),mine,1)}</div></div>`}).join(''):'<p class="hint">Nenhuma mensagem ainda. Diga oi!</p>';
+ l.innerHTML=DMM.length?DMM.map(m=>{const mine=m.sender===USER.id,nm=mine?'Você':DMW.name,k=gcHue(mine?(PROF?PROF.username:'v'):DMW.name),hh=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return `<div class="msg${mine?' me':''}">${av({col:CL[k],t:k})}<div class="b"><b>${esc(nm)} · ${hh}</b>${msgHtml(m.body)}${invBtn(m.body,new Date(m.created_at).getTime(),mine,1)}</div></div>`}).join(''):'<p class="hint">Nenhuma mensagem ainda. Diga oi!</p>';
  l.scrollTop=l.scrollHeight}
 async function dmOpen(id,name){
  if(!sb||!USER)return;DMW={id,name};DMM=[];
  ov.style.display='block';ov.className='menu';
- ov.innerHTML=dmHd('Conversa com '+esc(name))+`<div id="dml" class="gcl"><p class="hint">Carregando...</p></div><div class="compose"><input id="dmi" maxlength="200" placeholder="Escreva uma mensagem..." autocomplete="off" onkeydown="if(event.key==='Enter')dmSend()"><button class="pri" onclick="dmSend()">Enviar</button></div><div class="row"><button class="pri" onclick="vcStart()">📞 Ligar</button><button onclick="dmInvite()">Convidar para jogar</button><button onclick="dmExport()">Baixar conversa</button><button onclick="dmHome()">Voltar</button></div>`;
+ ov.innerHTML=dmHd('Conversa com '+esc(name))+`<div id="dml" class="gcl"><p class="hint">Carregando...</p></div><div class="compose"><input id="dmi" maxlength="200" placeholder="Escreva uma mensagem..." autocomplete="off" onkeydown="if(event.key==='Enter')dmSend()"><button onclick="gifPick('dm')">GIF</button><button class="pri" onclick="dmSend()">Enviar</button></div><div class="row"><button class="pri" onclick="vcStart()">📞 Ligar</button><button onclick="dmInvite()">Convidar para jogar</button><button onclick="dmExport()">Baixar conversa</button><button onclick="dmHome()">Voltar</button></div>`;
  const me=USER.id,{data,error}=await sb.from('dms').select('*').or(`and(sender.eq.${me},receiver.eq.${id}),and(sender.eq.${id},receiver.eq.${me})`).order('created_at',{ascending:false}).limit(100);
  if(!DMW||DMW.id!==id)return;
  if(error){const l=document.getElementById('dml');if(l)l.innerHTML=`<div class="note">${esc(dmNote(error))}</div>`;return}
@@ -523,6 +524,50 @@ function vcPeople(){
  document.body.appendChild(e)}
 function vcPick(b){const e=document.getElementById('vcm');if(e)e.remove();vcCallPlayer(b.dataset.i,b.dataset.n)}
 addEventListener('pagehide',()=>{if(VC)vcEnd()});
+// ===== GIFS DO JOGO NO CHAT (animações com os monstros do próprio jogo) =====
+const GIFA={dance:'Dançar',jump:'Pular',spin:'Girar',wiggle:'Balançar',dead:'Morto',run:'Correr',sus:'Suspeito',laugh:'Rir',cry:'Chorar',love:'Amor',angry:'Bravo',gg:'GG',ejected:'Ejetado',sleep:'Dormir'};
+const GIFRE=/^\[gif:([a-z]{2,10}):([0-7])\]$/;
+const gifOk=t=>{const m=GIFRE.exec(String(t));return m&&GIFA[m[1]]?m:null};
+const gifPrev=t=>gifOk(t)?'🎞️ GIF':String(t);
+function msgHtml(t){const m=gifOk(t);if(!m)return esc(t);gifKick();return `<canvas class="gifc" width="96" height="96" data-a="${m[1]}" data-t="${m[2]}"></canvas>`}
+function gifEl(t){const m=gifOk(t),c=document.createElement('canvas');c.className='gifc';c.width=c.height=96;c.dataset.a=m[1];c.dataset.t=m[2];gifKick();return c}
+function gifDraw(x,a,t,T){
+ const p=(T%1.2)/1.2,th=p*Math.PI*2,col=CL[t];
+ const M=(px,py,o)=>{o=o||{};x.save();x.translate(px,py);if(o.r)x.rotate(o.r);if(o.sx||o.sy)x.scale(o.sx||1,o.sy||1);drawMon(x,col,t,0,0,{T,ph:o.ph||0,sp:o.sp||0,fx:o.fx||1,dead:!!o.dead,sc:o.sc||1.5,shadow:o.sh!==false});x.restore()};
+ if(a=='dance')M(48+Math.sin(th)*10,58-Math.abs(Math.sin(th*2))*6,{r:Math.sin(th)*.18,sp:1,ph:T*14,fx:Math.cos(th)>0?1:-1});
+ else if(a=='jump'){const h=Math.sin(p*Math.PI)*24,gd=h<2;M(48,58-h,{sx:gd?1.15:.95,sy:gd?.85:1.05})}
+ else if(a=='spin')M(48,56,{r:th,sh:false});
+ else if(a=='wiggle')M(48,58,{r:Math.sin(th*3)*.35});
+ else if(a=='dead'){M(48,62,{dead:true});for(let i=0;i<3;i++){const q=th*1.5+i*2.09;ejStar(x,48+Math.cos(q)*20,34+Math.sin(q)*5,5,'#ffd23a',1)}}
+ else if(a=='run'){const rx=-12+p*120;for(let i=0;i<3;i++){x.fillStyle='rgba(220,220,230,'+(.5-i*.15)+')';x.beginPath();x.arc(rx-14-i*9,76-i*2,3+i,0,7);x.fill()}M(rx,58,{sp:1,ph:T*22})}
+ else if(a=='sus'){M(48+Math.sin(T*40)*.8,58,{fx:Math.floor(T*2.5)%2?1:-1});ejTxt(x,'?',72,28+Math.sin(th)*2,26,'#fff',.15,1)}
+ else if(a=='laugh'){M(48,58-Math.abs(Math.sin(th*4))*5,{r:Math.sin(th*4)*.08});ejTxt(x,p%.5<.25?'HA!':'HA HA',48,18,15,'#ffd23a',0,1)}
+ else if(a=='cry'){M(48+Math.sin(th)*2,58,{r:Math.sin(th)*.06});for(let i=0;i<6;i++){const q=(p+i/6)%1,sd=i%2?1:-1;x.fillStyle='rgba(127,216,255,'+(1-q)+')';x.beginPath();x.ellipse(48+sd*(8+(i>>1)*2),50+q*30,2,3.4,0,0,7);x.fill()}}
+ else if(a=='love'){M(48,58-Math.abs(Math.sin(th))*4);for(let i=0;i<3;i++){const q=(p+i/3)%1;x.save();x.globalAlpha=1-q;drawHeartG(x,32+i*16+Math.sin(th+i)*3,40-q*30,4,T);x.restore()}}
+ else if(a=='angry'){M(48+Math.sin(T*50)*2,58);ejTxt(x,'!!',70,28,22,'#ff3d5e',.2,1);for(let i=0;i<3;i++){const q=(p*2+i/3)%1;x.fillStyle='rgba(255,255,255,'+(.5*(1-q))+')';x.beginPath();x.arc(34+i*14,34-q*18,3+q*5,0,7);x.fill()}}
+ else if(a=='gg'){M(48,60-Math.abs(Math.sin(th))*8);ejTxt(x,'GG',48,20,22+Math.sin(th*2)*3,'#63e6d2',Math.sin(th)*.1,1)}
+ else if(a=='ejected'){x.fillStyle='#0a0716';x.fillRect(0,0,96,96);for(let i=0;i<18;i++){x.fillStyle='rgba(255,255,255,'+(.3+.5*Math.abs(Math.sin(T*2+i)))+')';x.fillRect(ejH(i)*96,ejH(i+20)*96,1.5,1.5)}M(-10+p*116,84-p*60,{r:p*14,sc:1.1,sh:false})}
+ else if(a=='sleep'){M(48,60+Math.sin(th)*1.5);for(let i=0;i<3;i++){const q=(p+i/3)%1;ejTxt(x,'Z',58+i*7+q*6,42-q*24-i*3,11+i*4,'#cfe3ff',0,1-q)}}}
+let GIFR=0;
+function gifKick(){
+ if(GIFR)return;GIFR=1;
+ const f=()=>{const cs=document.querySelectorAll('canvas.gifc');if(!cs.length){GIFR=0;return}
+  const T=performance.now()/1000;
+  cs.forEach(c=>{const a=c.dataset.a,t=+c.dataset.t;if(!GIFA[a]||!(t>=0&&t<8))return;const x=c.getContext('2d');x.clearRect(0,0,96,96);try{gifDraw(x,a,t,T)}catch(e){}});
+  setTimeout(()=>requestAnimationFrame(f),45)};
+ requestAnimationFrame(f)}
+function gifSkin(){if(S&&S.ch&&S.ch[ME])return S.ch[ME].t&7;const v=MYSKIN();return v>=0?v:gcHue(PROF?PROF.username:'v')}
+function gifPick(kind){
+ const old=document.getElementById('gifp');if(old){old.remove();return}
+ const t=gifSkin(),d=document.createElement('div');d.id='gifp';d.className='gifp';
+ d.innerHTML='<b>GIFs do jogo</b><div class="gifg">'+Object.keys(GIFA).map(k=>`<button class="gifb" title="${GIFA[k]}" data-a="${k}" onclick="gifSend('${kind}',this.dataset.a)"><canvas class="gifc" width="96" height="96" data-a="${k}" data-t="${t}"></canvas></button>`).join('')+'</div><button onclick="this.parentNode.remove()">Fechar</button>';
+ document.body.appendChild(d);gifKick()}
+function gifSend(kind,a){
+ const pk=document.getElementById('gifp');if(pk)pk.remove();
+ if(!GIFA[a])return;
+ const id={gc:'gci',dm:'dmi',meet:'ci'}[kind],fn={gc:gcSend,dm:dmSend,meet:sendChat}[kind],e=id&&document.getElementById(id);
+ if(!e||!fn)return;e.value='[gif:'+a+':'+gifSkin()+']';fn()}
+addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.getElementById('gifp');if(p)p.remove()}});
 // ===== CHAT GERAL (fora de partida) =====
 let GC=null,GCM=[],GCN='',GCT=0,GCL=0;
 function dlTxt(name,lines){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}}
@@ -552,14 +597,14 @@ const gcHue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;re
 function gcName(){const e=document.getElementById('gcname');if(e)GCN=cleanName(e.value);return PROF?PROF.username:(GCN||'Jogador')}
 function gcRender(){
  const l=document.getElementById('gcl');if(!l)return;
- l.innerHTML=GCM.length?GCM.map(m=>{const k=gcHue(m.n);return `<div class="msg${m.me?' me':''}">${av({col:CL[k],t:k})}<div class="b"><b>${esc(m.n)}${m.at?' · '+stamp(m.at):''}</b>${esc(m.t)}${invBtn(m.t,m.at,m.me)}</div></div>`}).join(''):'<p class="hint">Nenhuma mensagem ainda. Diga oi!</p>';
+ l.innerHTML=GCM.length?GCM.map(m=>{const k=gcHue(m.n);return `<div class="msg${m.me?' me':''}">${av({col:CL[k],t:k})}<div class="b"><b>${esc(m.n)}${m.at?' · '+stamp(m.at):''}</b>${msgHtml(m.t)}${invBtn(m.t,m.at,m.me)}</div></div>`}).join(''):'<p class="hint">Nenhuma mensagem ainda. Diga oi!</p>';
  l.scrollTop=l.scrollHeight}
 function gcCount(){const e=document.getElementById('gcn');if(!e||!GC)return;e.textContent=Object.keys(GC.presenceState()).length+' jogador(es) online. As mensagens não ficam guardadas.'}
 function gcAdd(m){m.at=m.at||Date.now();GCM.push(m);gcSave();if(GCM.length>60)GCM.shift();gcRender()}
 function chatScreen(){
  if(!sb)return;if(!GCL){GCL=1;GCM=gcLoad()}
  ov.style.display='block';ov.className='menu';
- ov.innerHTML=`<div class="hero"><div class="logo">${HEART}<h2>Chat geral</h2></div><p class="sub" id="gcn">Conectando...</p></div>${PROF?'':`<div class="form"><input id="gcname" placeholder="Seu nome" maxlength="16" value="${esc(GCN)}"></div>`}<div id="gcl" class="gcl"></div><div class="compose"><input id="gci" maxlength="120" placeholder="Escreva uma mensagem..." autocomplete="off" onkeydown="if(event.key==='Enter')gcSend()"><button class="pri" onclick="gcSend()">Enviar</button></div><div class="row"><button onclick="gcInvite()">Criar sala e convidar</button><button onclick="gcExport()">Baixar conversa</button><button onclick="gcClear()">Limpar histórico</button><button onclick="gcLeave()">Voltar</button></div>`;
+ ov.innerHTML=`<div class="hero"><div class="logo">${HEART}<h2>Chat geral</h2></div><p class="sub" id="gcn">Conectando...</p></div>${PROF?'':`<div class="form"><input id="gcname" placeholder="Seu nome" maxlength="16" value="${esc(GCN)}"></div>`}<div id="gcl" class="gcl"></div><div class="compose"><input id="gci" maxlength="120" placeholder="Escreva uma mensagem..." autocomplete="off" onkeydown="if(event.key==='Enter')gcSend()"><button onclick="gifPick('gc')">GIF</button><button class="pri" onclick="gcSend()">Enviar</button></div><div class="row"><button onclick="gcInvite()">Criar sala e convidar</button><button onclick="gcExport()">Baixar conversa</button><button onclick="gcClear()">Limpar histórico</button><button onclick="gcLeave()">Voltar</button></div>`;
  gcRender();
  if(GC)return gcCount();
  const id=Math.random().toString(36).slice(2,10),ch=sb.channel('mm_global',{config:{presence:{key:id},broadcast:{self:false}}});
@@ -611,7 +656,8 @@ const TUTS=[
   ['Extras','Modos de Duplas (<kbd>T</kbd> abre o chat da dupla), chat geral, mensagens privadas e o Ranking de vitórias.']]},
  {t:'Torneio de Natal',a:[[1,0,0],[2,0,1],[3,1,0]],n:[
   ['Torneio','De 5 a 25 de dezembro de 2026, cada vitória em partida online vale 10 moedas. Veja o ranking em Torneio e loja, no menu.'],
-  ['Loja','Gaste as moedas em itens: pistola do assassino, balas extras, poção de velocidade (tecla G), tarefas em dobro e escudo. Marque Levar para usar na próxima partida.']]}];
+  ['Loja','Gaste as moedas em itens: pistola do assassino, balas extras, poção de velocidade (tecla G), tarefas em dobro e escudo. Marque Levar para usar na próxima partida.'],
+  ['Grupos','De 6 a 31 de dezembro, escolha Estrelinhas ou Pinheirinhos em Torneio de grupos. Vitória vale 3 pontos e derrota 1, online ou contra bots. O grupo com mais pontos dá 100 moedas a cada integrante.']]}];
 function tutScreen(i){
  i=Math.max(0,Math.min(TUTS.length-1,i|0));const T=TUTS[i],last=i==TUTS.length-1;
  ov.style.display='block';ov.className='menu';
@@ -621,8 +667,8 @@ function menu(){
  if(USER&&!tutSeen())return tutScreen(0);
  if(USER)dmStart();DMW=null;
  ov.style.display='block';ov.className='menu';
- const who=USER?`<div class="who">${av({col:CL[0],t:0})}<span><b>${esc(PROF?PROF.username:USER.email)}</b><small>${PROF?PROF.games:0} partidas, ${PROF?PROF.wins:0} vitórias${XM?' · 🪙 '+XM.coins:''}</small></span></div>`:'';
- const extra=USER?`<button class="pri" onclick="xmasHome()">🎄 Torneio e loja</button><button id="dmb" onclick="dmHome()">Mensagens${DMU?' ('+DMU+')':''}</button><button onclick="showRank()">Ranking</button><button onclick="logout()">Sair da conta</button>`:(sb?`<button onclick="GUEST=0;authScreen('in')">Entrar ou criar conta</button>`:'');
+ const who=USER?`<div class="who">${av({col:CL[0],t:0})}<span><b>${esc(PROF?PROF.username:USER.email)}</b><small>${PROF?PROF.games:0} partidas, ${PROF?PROF.wins:0} vitórias${XM?' · 🪙 '+XM.coins:''}${GR&&GR.team?' · '+GRT[GR.team].i:''}</small></span></div>`:'';
+ const extra=USER?`<button class="pri" onclick="grHome()">⭐🌲 Torneio de grupos</button><button class="pri" onclick="xmasHome()">🎄 Torneio e loja</button><button id="dmb" onclick="dmHome()">Mensagens${DMU?' ('+DMU+')':''}</button><button onclick="showRank()">Ranking</button><button onclick="logout()">Sair da conta</button>`:(sb?`<button class="pri" onclick="GUEST=0;authScreen('in')">🎄 Entrar para o torneio</button>`:'');
  ov.innerHTML=`<div class="hero"><div class="logo">${HEART}<h2>Among Monstros</h2></div><p class="sub">Uma nave cheia de monstros, uma alma vermelha cheia de determinação e um detetive de chapéu. Quem é o assassino?</p></div>${who}${mapPick('menu')}
 <div class="roles">
 <button class="rc m" onclick="start('m')">${av({col:CL[1],t:1})}<b>Monstro</b><small>Faça as tarefas e descubra quem é o assassino. Às vezes você vira Sentinela.</small></button>
@@ -678,6 +724,74 @@ function xmUse(c,gm,eq){
  const used=xmApply(c,eq||xmEqList(),gm);xmConsume(used);
  return used.length?' Itens usados: '+used.map(k=>XI[k].n).join(', ')+'.'+(used.includes('spd')?' Aperte G para a poção.':'')+(used.includes('gun')?' Mire com o mouse e clique para atirar.':''):''}
 function xmFrac(h){const tot=Math.max(1,h.mine.filter(x=>x).length),d=h.done.filter((x,i)=>x&&h.mine[i]).length;return Math.min(1,d*(h.dbl?2:1)/tot)}
+function xmEndNote(){
+ if(!S||!XM)return '';
+ if(S.xmGain)return `<p class="why">🎄 Torneio de Natal: +${S.xmGain} moedas! Total: ${XM.coins}.</p>`;
+ const st=xmState();
+ if(!NET)return st=='ativo'?'<p class="why">🎄 Esta partida foi contra bots e não vale para o torneio. Jogue online com outras pessoas para ganhar moedas.</p>':'';
+ if(st!='ativo')return '<p class="why">🎄 O torneio só vale de 5 a 25 de dezembro de 2026 (pela data do seu aparelho).</p>';
+ return '<p class="why">🎄 No torneio, só a vitória dá moedas. Tente de novo!</p>'}
+// ===== TORNEIO DE GRUPOS (Estrelinhas x Pinheirinhos) =====
+const GRT={estrelinhas:{n:'Estrelinhas',i:'⭐',c:'#ffd23a'},pinheirinhos:{n:'Pinheirinhos',i:'🌲',c:'#63e68a'}};
+const GPW=3,GPL=1,GPRIZE=100,GSTART=new Date(2026,11,6,0,0,0).getTime(),GEND=new Date(2026,11,31,11,59,59,999).getTime();
+let GR=null;
+const grState=()=>{const n=Date.now();return n<GSTART?'antes':n>GEND?'fim':'ativo'};
+function grLeft(){const m=Math.max(0,GEND+1-Date.now()),d=Math.floor(m/864e5),h=Math.floor(m%864e5/36e5);return d+' dia(s) e '+h+' h'}
+async function grLoad(){
+ GR={team:null,points:0,claimed:0,db:false};if(!sb||!USER)return;
+ try{const l=JSON.parse(localStorage.getItem('am_gr_'+USER.id)||'null');if(l&&GRT[l.team]){GR.team=l.team;GR.points=l.points|0;GR.claimed=l.claimed?1:0}}catch(e){}
+ try{const r=await sb.from('grupos').select('*').eq('user_id',USER.id).maybeSingle();if(r.error)throw r.error;GR.db=true;
+  if(r.data&&GRT[r.data.team]){GR.team=r.data.team;GR.points=r.data.points|0;GR.claimed=r.data.claimed?1:0}else if(GR.team)await grSave()}
+ catch(e){GR.db=false;GR.err=String(e&&e.message||e)}}
+async function grSave(){
+ if(!GR||!USER||!GR.team)return;
+ try{localStorage.setItem('am_gr_'+USER.id,JSON.stringify({team:GR.team,points:GR.points,claimed:GR.claimed}))}catch(e){}
+ if(sb&&GR.db){try{const r=await sb.from('grupos').upsert({user_id:USER.id,username:PROF?PROF.username:'',team:GR.team,points:GR.points,claimed:!!GR.claimed,updated_at:new Date().toISOString()});if(r&&r.error)GR.err=r.error.message}catch(e){GR.err=String(e&&e.message||e)}}}
+async function grTotals(){
+ const t={estrelinhas:{pts:0,n:0},pinheirinhos:{pts:0,n:0}};
+ try{const r=await sb.from('grupos_total').select('*');if(!r.error&&Array.isArray(r.data)){r.data.forEach(q=>{if(t[q.team]){t[q.team].pts=q.total|0;t[q.team].n=q.membros|0}});return t}}catch(e){}
+ const r=await sb.from('grupos').select('team,points').limit(5000);if(r.error)throw r.error;
+ (r.data||[]).forEach(q=>{if(t[q.team]){t[q.team].pts+=q.points|0;t[q.team].n++}});return t}
+function grWinners(t){const a=t.estrelinhas.pts,b=t.pinheirinhos.pts;if(!a&&!b)return[];return a==b?['estrelinhas','pinheirinhos']:[a>b?'estrelinhas':'pinheirinhos']}
+function grPoint(win){
+ if(S.grd)return;S.grd=1;
+ if(!GR||!GR.team||grState()!='ativo')return;
+ const p=win?GPW:GPL;GR.points+=p;S.grGain=p;grSave()}
+function grEndNote(){
+ if(!S||!GR)return '';
+ if(S.grGain){const g=GRT[GR.team];return `<p class="why">${g.i} Grupo ${g.n}: +${S.grGain} ponto(s)! Seus pontos: ${GR.points}.</p>`}
+ if(!GR.team&&grState()=='ativo')return '<p class="why">⭐🌲 Escolha um grupo em "Torneio de grupos" para pontuar nas próximas partidas.</p>';
+ return ''}
+function grBar(t,k,tot){const g=GRT[k],v=t[k],pc=tot?Math.round(v.pts/tot*100):50;
+ return `<div class="pl duo"><div class="dn"><b>${g.i} ${g.n}</b><small>${v.n} integrante(s)</small></div><span class="bd" style="color:${g.c}">${v.pts} pontos</span><div style="flex:1 0 100%;height:12px;background:#140f2b;border:1px solid var(--line);border-radius:6px;overflow:hidden"><div style="width:${pc}%;height:100%;background:${g.c}"></div></div></div>`}
+async function grHome(msg){
+ if(!sb||!USER||!GR)return menu();
+ const st=grState(),info=st=='ativo'?'Termina em '+grLeft():st=='antes'?'Começa em 6/12/2026':'Torneio encerrado';
+ ov.style.display='block';ov.className='menu';
+ const my=GR.team?GRT[GR.team]:null;
+ ov.innerHTML=xmHd('⭐ Torneio de Grupos 🌲')+(msg?`<div class="note amber">${esc(msg)}</div>`:'')+`<p class="sub">De 6/12/2026 até 31/12/2026 às 11:59:59, escolha Estrelinhas ou Pinheirinhos. Cada vitória vale ${GPW} pontos e cada derrota ${GPL} ponto para o seu grupo, em partidas online ou contra bots. O grupo com mais pontos ganha ${GPRIZE} moedas para cada integrante. Se empatar, os dois ganham.</p><div class="chips"><span class="bd host">${info}</span>${my?`<span class="bd ok">Seu grupo: ${my.i} ${my.n}</span><span class="bd">Seus pontos: ${GR.points}</span>`:''}</div>${GR.db?'':`<div class="note"><b>Placar indisponível</b>O torneio de grupos ainda não foi configurado no servidor (rode o arquivo grupos.sql no Supabase). Sem isso, só dá para ver os seus próprios pontos neste navegador.</div>`}`
+ +(my?'':`<h3>Escolha o seu grupo</h3><div class="row"><button class="pri" onclick="grConfirm('estrelinhas')">⭐ Estrelinhas</button><button class="pri" onclick="grConfirm('pinheirinhos')">🌲 Pinheirinhos</button></div><p class="hint">Você só pode escolher uma vez.</p>`)
+ +`<h3>Placar dos grupos</h3><div id="grt" class="plist" style="max-width:560px"><p class="hint">${GR.db?'Carregando...':'Sem placar.'}</p></div><div id="grc"></div><div class="row"><button class="pri" onclick="menu()">▶ Jogar</button><button onclick="xmasHome()">🎄 Torneio e loja</button><button onclick="menu()">Voltar</button></div>`;
+ if(!GR.db)return;
+ try{
+  const t=await grTotals(),el=document.getElementById('grt');if(!el)return;const tot=t.estrelinhas.pts+t.pinheirinhos.pts;
+  el.innerHTML=grBar(t,'estrelinhas',tot)+grBar(t,'pinheirinhos',tot);
+  if(st=='fim'&&GR.team&&!GR.claimed){const w=grWinners(t),box=document.getElementById('grc');
+   if(box&&w.includes(GR.team))box.innerHTML=`<div class="note amber"><b>Seu grupo venceu!</b>${w.length>1?'Houve empate, e os dois grupos ganham. ':''}<br><button class="pri" onclick="grClaim()">Resgatar +${GPRIZE} moedas</button></div>`;
+   else if(box)box.innerHTML=`<div class="note"><b>Resultado</b>O seu grupo não ficou na frente desta vez.</div>`}
+ }catch(e){const el=document.getElementById('grt');if(el)el.innerHTML=`<div class="note">${esc(e&&e.message||e)}</div>`}}
+function grConfirm(k){
+ if(!GRT[k]||!GR||GR.team)return;const g=GRT[k];
+ ov.style.display='block';ov.className='menu';
+ ov.innerHTML=xmHd(g.i+' '+g.n)+`<p class="sub">Entrar no grupo <b>${g.n}</b>? Você não poderá trocar de grupo depois.</p><div class="row"><button class="pri" onclick="grJoin('${k}')">Sim, entrar</button><button onclick="grHome()">Voltar</button></div>`}
+async function grJoin(k){
+ if(!GRT[k]||!GR||GR.team)return;
+ GR.team=k;GR.points=0;GR.claimed=0;await grSave();grHome('Você entrou no grupo '+GRT[k].n+'! Boa sorte.')}
+async function grClaim(){
+ if(!GR||!GR.team||GR.claimed||grState()!='fim')return;
+ let t;try{t=await grTotals()}catch(e){return grHome(String(e&&e.message||e))}
+ if(!grWinners(t).includes(GR.team))return grHome('O seu grupo não venceu.');
+ GR.claimed=1;if(XM)XM.coins+=GPRIZE;await grSave();if(XM)await xmSave();grHome('Prêmio resgatado: +'+GPRIZE+' moedas!')}
 function xmWin(win){
  if(S.xmd)return;S.xmd=1;
  if(!NET||!win||!XM||xmState()!='ativo')return;
@@ -687,7 +801,7 @@ async function xmasHome(msg){
  if(!sb||!USER||!XM)return menu();
  const st=xmState(),info=st=='ativo'?'Termina em '+xmDays(XEND)+' dia(s), no fim de 25/12':st=='antes'?'Começa em 5/12/2026':'Torneio encerrado';
  ov.style.display='block';ov.className='menu';
- ov.innerHTML=xmHd('🎄 Torneio de Natal')+(msg?`<div class="note amber">${esc(msg)}</div>`:'')+`<p class="sub">De 5 a 25 de dezembro de 2026, cada vitória em partida <b>online</b> vale ${XWIN} moedas para gastar na loja. Quando o torneio acabar, os 3 primeiros do ranking ganham ${XPRIZE.join(', ')} moedas extras.</p><div class="chips"><span class="bd ok">🪙 ${XM.coins} moedas</span><span class="bd">Vitórias no torneio: ${XM.wins}</span><span class="bd host">${info}</span></div>${XM.db?'':`<div class="note"><b>Ranking indisponível</b>O torneio ainda não foi configurado no servidor (rode o arquivo torneio.sql no Supabase). Suas moedas ficam salvas só neste navegador.</div>`}<h3>Ranking do torneio</h3><div id="xmr" class="rank"><p class="hint">${XM.db?'Carregando...':'Sem ranking.'}</p></div><div id="xmc"></div><div class="row"><button class="pri" onclick="xmShop()">🛒 Loja</button><button onclick="menu()">Voltar</button></div>`;
+ ov.innerHTML=xmHd('🎄 Torneio de Natal')+(msg?`<div class="note amber">${esc(msg)}</div>`:'')+`<p class="sub">De 5 a 25 de dezembro de 2026, cada vitória em partida <b>online</b> vale ${XWIN} moedas para gastar na loja. Quando o torneio acabar, os 3 primeiros do ranking ganham ${XPRIZE.join(', ')} moedas extras.</p><div class="chips"><span class="bd ok">🪙 ${XM.coins} moedas</span><span class="bd">Vitórias no torneio: ${XM.wins}</span><span class="bd host">${info}</span></div>${XM.db?'':`<div class="note"><b>Ranking indisponível</b>O torneio ainda não foi configurado no servidor (rode o arquivo torneio.sql no Supabase). Suas moedas ficam salvas só neste navegador.</div>`}<h3>Ranking do torneio</h3><div id="xmr" class="rank"><p class="hint">${XM.db?'Carregando...':'Sem ranking.'}</p></div><div id="xmc"></div><div class="note"><b>Como ganhar moedas</b>Toque em <b>Jogar no torneio</b>, escolha Partida aleatória ou crie uma sala com amigos, e <b>vença</b> a partida. Só valem vitórias em partidas online com outras pessoas. Partidas contra bots não contam.</div><div class="row"><button class="pri" onclick="onlineMenu()">▶ Jogar no torneio (online)</button><button onclick="xmShop()">🛒 Loja</button><button onclick="grHome()">⭐🌲 Grupos</button><button onclick="menu()">Voltar</button></div>`;
  if(!XM.db)return;
  try{
   const r=await sb.from('torneio').select('user_id,username,wins').gt('wins',0).order('wins',{ascending:false}).order('username',{ascending:true}).limit(10),el=document.getElementById('xmr');if(!el)return;
@@ -894,9 +1008,9 @@ function kill(k,v){if(v.shield){v.shield=0;k.kcd=14;S.imp=0;burst(v.x,v.y,'#63e6
  if(v.p){if(!NET)return end(false,'Você foi eliminado pelo assassino.');say(v,'Você foi eliminado! Agora você é espectador.')}
  if(crewN()<=killersN())end(false,killersN()>1?'Restam poucos monstros. Os assassinos venceram!':'Sobrou só um monstro. O assassino venceu!')}
 function end(crewWin,txt){if(S.over)return;clearTimeout(S.mto);if(NET&&NET.host)send('end',{c:crewWin?1:0,t:txt});showEnd(crewWin,txt)}
-function showEnd(crewWin,txt){S.over=1;closePz(1);const P=me();const win=P.role=='k'?!crewWin:crewWin;saveStats(win);xmWin(win);
+function showEnd(crewWin,txt){S.over=1;closePz(1);const P=me();const win=P.role=='k'?!crewWin:crewWin;saveStats(win);xmWin(win);grPoint(win);
  ov.style.display='block';ov.className='';
- ov.innerHTML=`<h2 class="big ${win?'win':'lose'}">${win?'Vitória':'Derrota'}</h2><p class="why">${esc(txt).replace(/\n/g,'<br>')}</p>${duoLine(crewWin)}${S.xmGain?`<p class="why">🎄 Torneio de Natal: +${S.xmGain} moedas! Total: ${XM.coins}.</p>`:''}<div class="reveal">`+S.ch.map(c=>`<div class="rv ${c.role}${c.alive?'':' dead'}">${av({col:c.col,t:c.t,hat:c.role=='d',heart:c.role=='k',dead:!c.alive})}<b>${esc(c.n)}</b><small>${rlName(c)}${c.alive?'':', eliminado'}</small></div>`).join('')+`</div><div class="row"><button class="pri" onclick="backMenu()">Jogar de novo</button></div>`}
+ ov.innerHTML=`<h2 class="big ${win?'win':'lose'}">${win?'Vitória':'Derrota'}</h2><p class="why">${esc(txt).replace(/\n/g,'<br>')}</p>${duoLine(crewWin)}${xmEndNote()}${grEndNote()}<div class="reveal">`+S.ch.map(c=>`<div class="rv ${c.role}${c.alive?'':' dead'}">${av({col:c.col,t:c.t,hat:c.role=='d',heart:c.role=='k',dead:!c.alive})}<b>${esc(c.n)}</b><small>${rlName(c)}${c.alive?'':', eliminado'}</small></div>`).join('')+`</div><div class="row"><button class="pri" onclick="backMenu()">Jogar de novo</button></div>`}
 // ===== REUNIÃO =====
 function mdata(h){const al=S.ch.filter(c=>c.alive);
  const o={rep:S.mrep,why:S.mwhy,who:S.mwho,lines:S.mlines,role:h.role,alive:!!h.alive,clue:h.role=='d'&&S.clue?S.clue:null,chat:S.chat.slice(-30)};
@@ -908,7 +1022,7 @@ function appendChat(m){
  const col=okCol(m.col),d=document.createElement('div');d.className='msg';
  const im=document.createElement('img');im.className='av';im.alt='';im.src=ptr({col,t:ci(col),hat:m.d});
  const b=document.createElement('div');b.className='b';b.style.borderLeftColor=col;
- const n=document.createElement('b');n.textContent=String(m.n);b.appendChild(n);b.appendChild(document.createTextNode(String(m.t)));
+ const n=document.createElement('b');n.textContent=String(m.n);b.appendChild(n);b.appendChild(gifOk(m.t)?gifEl(m.t):document.createTextNode(String(m.t)));
  d.appendChild(im);d.appendChild(b);c.appendChild(d);c.scrollTop=c.scrollHeight}
 function renderMeet(o){closePz(1);
  ov.style.display='block';ov.className='';
@@ -918,7 +1032,7 @@ function renderMeet(o){closePz(1);
  h+=`<h3>Chat da reunião</h3><div id="chat"></div>`;
  if(!o.alive)h+='<p class="hint">Você foi eliminado. Pode acompanhar o chat enquanto os outros votam.</p>';
  else{const op=Array.isArray(o.opts)?o.opts:[];
-  h+=`<div class="note"><b>Você viu há pouco</b>${esc(o.seen||'ninguém')}</div><div class="compose"><input id="ci" maxlength="120" placeholder="Diga onde estava, em quem desconfia..." autocomplete="off" onkeydown="if(event.key==='Enter')sendChat()"><button class="pri" onclick="sendChat()">Enviar</button></div><h3>Em quem você vota?</h3><div class="votes" id="vb">`+op.map(a=>{const i=a[0]|0,t4=Number.isInteger(a[3])?a[3]&7:i%8;return `<button class="vc" onclick="vote(${i})">${av({col:CL[t4],t:t4,hat:a[2]})}<span>${esc(a[1])}</span></button>`}).join('')+`<button class="vc skip" onclick="vote(-1)"><span>Pular voto</span></button></div>`}
+  h+=`<div class="note"><b>Você viu há pouco</b>${esc(o.seen||'ninguém')}</div><div class="compose"><input id="ci" maxlength="120" placeholder="Diga onde estava, em quem desconfia..." autocomplete="off" onkeydown="if(event.key==='Enter')sendChat()"><button onclick="gifPick('meet')">GIF</button><button class="pri" onclick="sendChat()">Enviar</button></div><h3>Em quem você vota?</h3><div class="votes" id="vb">`+op.map(a=>{const i=a[0]|0,t4=Number.isInteger(a[3])?a[3]&7:i%8;return `<button class="vc" onclick="vote(${i})">${av({col:CL[t4],t:t4,hat:a[2]})}<span>${esc(a[1])}</span></button>`}).join('')+`<button class="vc skip" onclick="vote(-1)"><span>Pular voto</span></button></div>`}
  ov.innerHTML=h;(Array.isArray(o.chat)?o.chat:[]).forEach(appendChat)}
 // ===== ANIMAÇÃO DE EJEÇÃO =====
 let EJ=0;
