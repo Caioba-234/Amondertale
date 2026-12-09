@@ -107,6 +107,7 @@ button.lnk{background:none;border:none;color:var(--mute);text-decoration:underli
 .rv.k{border-color:var(--soul)}.rv.k small{color:#ff9fb0}.rv.d{border-color:var(--amber)}.rv.d small{color:var(--amber)}
 .rv.dead{opacity:.7}
 .gifp{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;background:rgba(32,26,64,.98);border:1.5px solid var(--amber);border-radius:16px;padding:10px 12px;box-shadow:0 12px 40px rgba(0,0,0,.6);width:min(520px,94vw);max-height:62vh;overflow:auto;text-align:center;font:700 13px 'Nunito',system-ui,sans-serif}.gifg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin:8px 0}.gifb{padding:2px;margin:0;border-radius:12px;background:#140f2b}.gifb canvas{width:80px;height:80px;display:block;margin:auto}canvas.gifc{display:block;width:96px;height:96px}
+.vcv{position:fixed;z-index:58;left:0;top:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.vcv .rv{position:relative;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#120d26;border:2px solid var(--crystal);box-shadow:0 8px 24px rgba(0,0,0,.55)}.vcv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.vcv video.me{inset:auto 5px 5px auto;width:34%;height:auto;aspect-ratio:4/3;border-radius:8px;border:1.5px solid var(--amber);transform:scaleX(-1);z-index:2}.vcv .vn{position:absolute;left:6px;top:4px;z-index:3;font:700 11px 'Nunito',sans-serif;color:#fff;text-shadow:0 1px 3px #000;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vcv .vw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 12px 'Nunito',sans-serif;color:var(--bone);text-align:center;padding:8px}
 .vcb{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;background:rgba(32,26,64,.97);border:1.5px solid var(--amber);border-radius:14px;padding:6px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font:700 13.5px 'Nunito',system-ui,sans-serif;max-width:92vw}.vcb button{margin:2px}.vcc{margin:0 0 0 4px;padding:4px 9px;font-size:13px}.vcp{position:fixed;top:12px;right:12px;z-index:55;display:flex;align-items:center;gap:8px;background:rgba(32,26,64,.95);border:1px solid var(--crystal);border-radius:14px;padding:6px 8px 6px 12px;box-shadow:0 8px 24px rgba(0,0,0,.45);font:700 13px 'Nunito',system-ui,sans-serif}.vcp button{margin:0;padding:6px 10px;font-size:12.5px}.vcp .vt{display:flex;flex-direction:column;line-height:1.2}.vcd{width:10px;height:10px;border-radius:50%;background:#ffbe55;flex:none}.vcd.on{background:#63e6d2;box-shadow:0 0 10px #63e6d2}
 .vc.sel{border-color:var(--amber);background:#3a2f6b;box-shadow:0 0 0 2px rgba(255,190,85,.3)}.vc:disabled{opacity:.4;cursor:default;transform:none}.note kbd{font:600 12px 'Pixelify Sans',ui-monospace,monospace;background:#241d4a;color:var(--bone);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:1px 7px;margin:0 2px}.tutnav{position:sticky;bottom:-22px;margin-top:10px;padding:8px 0 4px;background:linear-gradient(rgba(10,7,22,0),rgba(10,7,22,.95) 35%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
 .ejc{width:100%;max-width:440px;aspect-ratio:16/9;display:block;margin:8px auto;border-radius:14px;border:1px solid var(--line);background:#07050f}.ejh{visibility:hidden}
@@ -159,7 +160,7 @@ button.lnk{background:none;border:none;color:var(--mute);text-decoration:underli
 .tb.fire{min-width:84px;height:84px;font-size:15px;background:rgba(190,30,60,.9);border-color:#ff8aa0}
 .tphint{position:fixed;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom,0px));text-align:center;pointer-events:none;color:#ffd27a;font:700 12px 'Nunito',sans-serif;text-shadow:0 1px 3px #000;z-index:30}
 </style></head><body>
-<div class="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff3d5e" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><h1>Among Monstros</h1><button id="vcg" hidden onclick="vcPeople()">📞 Voz</button><button id="lv" hidden onclick="leaveGame()">Abandonar partida</button></div>
+<div class="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff3d5e" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><h1>Among Monstros</h1><button id="vcg" hidden onclick="vcPeople()">📹 Vídeo</button><button id="lv" hidden onclick="leaveGame()">Abandonar partida</button></div>
 <div id="w"><canvas id="c" width="800" height="500"></canvas><div id="ov"><p class="sub">Carregando o jogo...</p></div><div id="tc" hidden><div id="tcl"></div><input id="tci" maxlength="100" placeholder="Chat da dupla: Enter envia, Esc fecha" autocomplete="off" onkeydown="tcKey(event)"></div></div>
 <div class="keys"><span><kbd>WASD</kbd>mover</span><span><kbd>E</kbd>tarefa (segure), enigma da porta ou botão central</span><span><kbd>R</kbd>reportar corpo</span><span><kbd>F</kbd>investigar (detetive)</span><span><kbd>Espaço</kbd>eliminar (assassino)</span><span><kbd>Q</kbd>transformar (metamorfo)</span><span><kbd>V</kbd>dutos (assassinos)</span><span><kbd>T</kbd>chat da dupla</span><span><kbd>G</kbd>poção de velocidade</span><span><kbd>C</kbd>câmera 1ª pessoa</span><span><kbd>Mouse</kbd>mirar e atirar (detetive sempre; assassino no modo com arma)</span><span><kbd>Shift / 2</kbd>atirar em 1ª pessoa</span><span><kbd>M</kbd>som</span></div>
 <div id="tp"><div id="joy"><div id="knob"></div></div><div id="tpb"></div></div><div class="tphint" id="tph" hidden>Toque na tela para mirar e atirar</div>
@@ -463,12 +464,40 @@ const vcNote=t=>vcBanner('<span>'+esc(t)+'</span>',5000);
 function vcStatus(t){if(VC)VC.status=t;const e=document.getElementById('vcs');if(e)e.textContent=t}
 function vcUI(){
  let el=document.getElementById('vcp');
- if(!VC){if(el)el.remove();return}
+ if(!VC){if(el)el.remove();vcVideoUI();return}
  if(!el){el=document.createElement('div');el.id='vcp';el.className='vcp';document.body.appendChild(el)}
- el.innerHTML=`<span class="vcd${VC.live?' on':''}"></span><span class="vt"><b>${esc(VC.name||'Chamada')}</b><small id="vcs">${esc(VC.status)}</small></span><button onclick="vcMute()">${VC.muted?'Ativar mic':'Mutar'}</button><button class="pri" onclick="vcEnd()">Desligar</button>`}
+ el.innerHTML=`<span class="vcd${VC.live?' on':''}"></span><span class="vt"><b>${esc(VC.name||'Chamada')}</b><small id="vcs">${esc(VC.status)}</small></span><button onclick="vcMute()">${VC.muted?'Ativar mic':'Mutar'}</button>${VC.vid&&VC.cam?`<button onclick="vcCam()">${VC.coff?'Ligar câmera':'Desligar câmera'}</button>`:''}<button class="pri" onclick="vcEnd()">Desligar</button>`;vcVideoUI()}
+let VCPL=null;
+function vcVideoUI(){
+ let el=document.getElementById('vcv');
+ if(!VC||!VC.vid){if(el)el.remove();if(VCPL){clearInterval(VCPL);VCPL=null}return}
+ if(!el){el=document.createElement('div');el.id='vcv';el.className='vcv';
+  el.innerHTML='<div class="rv"><b class="vn"></b><video id="vcrv" autoplay playsinline muted></video><span class="vw"></span><video id="vclv" class="me" autoplay playsinline muted></video></div>';
+  document.body.appendChild(el);vcDrag(el);VCPL=setInterval(vcPlace,400)}
+ const rv=document.getElementById('vcrv'),lv=document.getElementById('vclv'),w=el.querySelector('.vw'),pl=v=>{const q=v.play();if(q&&q.catch)q.catch(()=>{})};
+ el.querySelector('.vn').textContent=VC.name||'';
+ if(VC.rs&&rv.srcObject!==VC.rs){rv.srcObject=VC.rs;pl(rv)}
+ if(VC.cam&&lv.srcObject!==VC.stream){lv.srcObject=VC.stream;pl(lv)}
+ lv.style.display=VC.cam&&!VC.coff?'block':'none';
+ const on=!!VC.rs&&VC.rcam!==false;rv.style.visibility=on?'visible':'hidden';w.textContent=on?'':(VC.live?'Câmera desligada':'Aguardando...');
+ vcPlace()}
+function vcPlace(){
+ const el=document.getElementById('vcv');if(!el)return;
+ const r=C.getBoundingClientRect(),k=r.width/VW,w=Math.round(Math.max(120,Math.min(180,r.width*.24))),h=w*3/4;let x,y;
+ el.style.width=w+'px';
+ if(VC&&VC.pos){x=VC.pos.x;y=VC.pos.y}
+ else if(TOUCH){const W=Math.min(190,Math.max(96,VW-240)),H=WH*W/WW;x=r.right-12*k-w;y=r.top+(12+H+8)*k}
+ else{x=r.right-12-w;y=r.bottom-12-h}
+ x=Math.max(4,Math.min(innerWidth-w-4,x));y=Math.max(4,Math.min(innerHeight-h-4,y));
+ el.style.left=Math.round(x)+'px';el.style.top=Math.round(y)+'px'}
+function vcDrag(el){let d=null;
+ el.addEventListener('pointerdown',e=>{const r=el.getBoundingClientRect();d={id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top};try{el.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+ el.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id||!VC)return;VC.pos={x:e.clientX-d.dx,y:e.clientY-d.dy};vcPlace()});
+ const up=e=>{if(d&&e.pointerId===d.id)d=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+function vcCam(){if(!VC||!VC.cam)return;VC.coff=!VC.coff;VC.stream.getVideoTracks().forEach(t=>t.enabled=!VC.coff);vcSend('cam',{on:!VC.coff});vcUI()}
 function vcSend(ev,pl){if(VC&&VC.ch)Promise.resolve(VC.ch.send({type:'broadcast',event:ev,payload:pl||{}})).catch(()=>{})}
 function vcLive(){
- if(!VC||VC.live)return;VC.live=1;VC.t0=Date.now();clearTimeout(VC.to);vcBannerClose();
+ if(!VC||VC.live)return;VC.live=1;VC.t0=Date.now();if(VC.vid)vcSend('cam',{on:!!VC.cam&&!VC.coff});clearTimeout(VC.to);vcBannerClose();
  const f=()=>{const s=Math.floor((Date.now()-VC.t0)/1000);vcStatus('Em chamada '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))};
  f();VC.tm=setInterval(()=>{if(VC)f()},1000);vcUI()}
 function vcMute(){if(!VC)return;VC.muted=!VC.muted;VC.stream.getAudioTracks().forEach(t=>t.enabled=!VC.muted);vcUI()}
@@ -479,15 +508,18 @@ function vcEnd(remote,msg){
  try{v.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{v.pc.close()}catch(e){}
  const a=document.getElementById('vca');if(a){a.srcObject=null;a.remove()}
  vcUI();if(msg)vcNote(msg)}
-async function vcOpen(code,name,caller){
+async function vcOpen(code,name,caller,vid){
  if(!sb||VC)return false;
  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||!window.RTCPeerConnection){vcNote('Este navegador não permite chamadas de voz aqui. Abra o jogo por https (por exemplo, no GitHub Pages).');return false}
- let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}catch(e){vcNote('Não consegui usar o microfone. Permita o acesso ao microfone e tente de novo.');return false}
+ const AU={echoCancellation:true,noiseSuppression:true,autoGainControl:true};let stream=null,camOk=false;
+ if(vid){try{stream=await navigator.mediaDevices.getUserMedia({audio:AU,video:{width:{ideal:320},height:{ideal:240},frameRate:{ideal:15},facingMode:'user'}});camOk=true}catch(e){stream=null}}
+ if(!stream){try{stream=await navigator.mediaDevices.getUserMedia({audio:AU,video:false})}catch(e){vcNote('Não consegui usar o microfone. Permita o acesso ao microfone e tente de novo.');return false}
+  if(vid)vcNote('Não consegui usar a câmera. Você vai ficar só com voz, mas ainda vê a câmera da outra pessoa.')}
  if(VC){stream.getTracks().forEach(t=>t.stop());return false}
  const pc=new RTCPeerConnection({iceServers:ICE}),ch=sb.channel('vc_'+code,{config:{broadcast:{self:false}}}),pend=[];
- const v=VC={code,name,caller,pc,ch,stream,muted:false,live:0,status:caller?'Chamando...':'Conectando...',t0:0,tm:null,to:null,off:0,rd:0};
- stream.getTracks().forEach(t=>pc.addTrack(t,stream));
- pc.ontrack=e=>{let a=document.getElementById('vca');if(!a){a=document.createElement('audio');a.id='vca';a.autoplay=true;document.body.appendChild(a)}a.srcObject=e.streams[0]||new MediaStream([e.track]);const pl=a.play();if(pl&&pl.catch)pl.catch(()=>{})};
+ const v=VC={code,name,caller,pc,ch,stream,muted:false,live:0,status:caller?'Chamando...':'Conectando...',t0:0,tm:null,to:null,off:0,rd:0,vid:!!vid,cam:camOk,coff:false,rcam:true,rs:null,pos:null};
+ stream.getTracks().forEach(t=>pc.addTrack(t,stream));if(vid&&!camOk){try{pc.addTransceiver('video',{direction:'recvonly'})}catch(e){}}
+ pc.ontrack=e=>{if(e.track.kind=='video'){v.rs=e.streams[0]||new MediaStream([e.track]);vcVideoUI();return}let a=document.getElementById('vca');if(!a){a=document.createElement('audio');a.id='vca';a.autoplay=true;document.body.appendChild(a)}a.srcObject=e.streams[0]||new MediaStream([e.track]);const pl=a.play();if(pl&&pl.catch)pl.catch(()=>{})};
  pc.onicecandidate=e=>{if(e.candidate&&VC===v)vcSend('ice',{c:e.candidate.toJSON()})};
  pc.onconnectionstatechange=()=>{if(VC!==v)return;const s=pc.connectionState;if(s=='connected')vcLive();else if(s=='failed'){vcStatus('Falha na conexão');setTimeout(()=>{if(VC===v)vcEnd(false,'A conexão falhou. Algumas redes bloqueiam chamadas diretas.')},1500)}else if(s=='disconnected')vcStatus('Reconectando...')};
  const flush=()=>{v.rd=1;pend.splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}))};
@@ -496,6 +528,7 @@ async function vcOpen(code,name,caller){
   offer:p=>{if(VC!==v||v.caller||typeof p.sdp!='string')return;pc.setRemoteDescription({type:'offer',sdp:p.sdp}).then(flush).then(()=>pc.createAnswer()).then(a=>pc.setLocalDescription(a)).then(()=>vcSend('answer',{type:pc.localDescription.type,sdp:pc.localDescription.sdp})).catch(()=>{})},
   answer:p=>{if(VC!==v||!v.caller||typeof p.sdp!='string')return;pc.setRemoteDescription({type:'answer',sdp:p.sdp}).then(flush).catch(()=>{})},
   ice:p=>{if(VC!==v||!p.c)return;if(v.rd)pc.addIceCandidate(p.c).catch(()=>{});else pend.push(p.c)},
+  cam:p=>{if(VC===v){v.rcam=!!p.on;vcVideoUI()}},
   bye:()=>{if(VC===v)vcEnd(true,v.live?'A outra pessoa desligou.':'Chamada recusada.')}});
  const ok=await new Promise(res=>{let d=0;ch.subscribe(st=>{if(d)return;if(st=='SUBSCRIBED'){d=1;res(true)}else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'){d=1;res(false)}})});
  if(!ok){if(VC===v)vcEnd(true,'Falha ao conectar ao Realtime do Supabase.');return false}
@@ -508,10 +541,10 @@ async function vcStart(){
  if(error){vcEnd(true,dmNote(error));return}
  if(DMW&&DMW.id===to.id){DMM.push(data);dmRender()}
  if(VC&&VC.code===code)VC.to=setTimeout(()=>{if(VC&&!VC.live)vcEnd(false,'Sem resposta.')},60000)}
-async function vcAnswer(code,name){
+async function vcAnswer(code,name,vid){
  if(!/^[A-Z0-9]{10}$/.test(String(code)))return;vcBannerClose();
  if(VC)return vcNote('Você já está em uma chamada.');
- if(!await vcOpen(code,name||'Chamada',false))return;
+ if(!await vcOpen(code,name||'Chamada',false,!!vid&&!!NET))return;
  vcSend('ready',{});VC.to=setTimeout(()=>{if(VC&&!VC.live)vcEnd(false,'Não foi possível conectar.')},20000)}
 function vcDecline(code){
  vcBannerClose();if(!sb||!/^[A-Z0-9]{10}$/.test(String(code)))return;
@@ -520,23 +553,23 @@ function vcDecline(code){
 async function vcRing(m,code){
  let nm='Alguém';try{const r=await sb.from('profiles').select('username').eq('id',m.sender).maybeSingle();if(r&&r.data)nm=r.data.username}catch(e){}
  vcRingUI(code,nm)}
-function vcRingUI(code,nm){
+function vcRingUI(code,nm,vid){
  if(VC)return;sfx('alarm',.3);
- vcBanner(`<span>📞 <b>${esc(nm)}</b> está ligando...</span><button class="pri" data-c="${code}" data-n="${esc(nm)}" onclick="vcAnswer(this.dataset.c,this.dataset.n)">Atender</button><button data-c="${code}" onclick="vcDecline(this.dataset.c)">Recusar</button>`,45000)}
-function vcInv(p){if(!NET||!p||p.to!==NET.id||!/^[A-Z0-9]{10}$/.test(String(p.code)))return;vcRingUI(String(p.code),cleanName(p.n)||'Jogador')}
+ vcBanner(`<span>${vid?'📹':'📞'} <b>${esc(nm)}</b> está ligando${vid?' (vídeo)':''}...</span><button class="pri" data-c="${code}" data-n="${esc(nm)}" data-v="${vid?1:0}" onclick="vcAnswer(this.dataset.c,this.dataset.n,this.dataset.v=='1')">Atender</button><button data-c="${code}" onclick="vcDecline(this.dataset.c)">Recusar</button>`,45000)}
+function vcInv(p){if(!NET||!p||p.to!==NET.id||!/^[A-Z0-9]{10}$/.test(String(p.code)))return;vcRingUI(String(p.code),cleanName(p.n)||'Jogador',p.v==1)}
 async function vcCallPlayer(id,name){
  if(!NET||!sb||!id||id===NET.id)return;if(VC)return vcNote('Você já está em uma chamada.');
- const code=vcCode();if(!await vcOpen(code,name||'Jogador',true))return;
- send('vcinv',{to:id,code,n:NET?NET.name:'Jogador'});
+ const code=vcCode();if(!await vcOpen(code,name||'Jogador',true,true))return;
+ send('vcinv',{to:id,code,n:NET?NET.name:'Jogador',v:1});
  if(VC&&VC.code===code)VC.to=setTimeout(()=>{if(VC&&!VC.live)vcEnd(false,'Sem resposta.')},60000)}
 function vcPeople(){
  const old=document.getElementById('vcm');if(old){old.remove();return}
 
  if(!S)return;
- if(!NET){vcBanner('<span>Chamada de voz entre jogadores só funciona em partida online. Em partida contra bots, ligue pelas Mensagens (📞 Ligar) com quem tem conta.</span>',7000);return}
+ if(!NET){vcBanner('<span>Chamada de vídeo e voz entre jogadores só funciona em partida online. Em partida contra bots, ligue pelas Mensagens (📞 Ligar) com quem tem conta.</span>',7000);return}
  const L=S.ch.map((c,i)=>({c,i,id:NET.ids&&NET.ids[i]})).filter(o=>o.i!==ME&&o.id&&o.c.p);
  const e=document.createElement('div');e.id='vcm';e.className='vcb';
- e.innerHTML=(L.length?'<b>Ligar para:</b>'+L.map(o=>`<button data-i="${esc(o.id)}" data-n="${esc(o.c.n)}" onclick="vcPick(this)">📞 ${esc(o.c.n)}</button>`).join(''):'<span>Não há outros jogadores online nesta partida.</span>')+'<button onclick="this.parentNode.remove()">Fechar</button>';
+ e.innerHTML=(L.length?'<b>Chamada de vídeo com:</b>'+L.map(o=>`<button data-i="${esc(o.id)}" data-n="${esc(o.c.n)}" onclick="vcPick(this)">📹 ${esc(o.c.n)}</button>`).join(''):'<span>Não há outros jogadores online nesta partida.</span>')+'<button onclick="this.parentNode.remove()">Fechar</button>';
  document.body.appendChild(e)}
 function vcPick(b){const e=document.getElementById('vcm');if(e)e.remove();vcCallPlayer(b.dataset.i,b.dataset.n)}
 addEventListener('pagehide',()=>{if(VC)vcEnd()});
@@ -2224,6 +2257,23 @@ function drawAmb(room,T){
   g.globalAlpha=(p.i<0?.22:.55)*(.6+.4*Math.sin(T*2+p.ph));g.fillStyle=c;
   if(!MAPID&&p.i==3){g.globalCompositeOperation='lighter';g.fillStyle='#ff7a2e'}
   g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill();g.globalCompositeOperation='source-over'});g.restore()}
+// escrita na parede do Esconderijo (vista de cima)
+function hideWall(room,T){
+ if(room!==NR||!R[NR])return;
+ const r=R[NR],x=r[1],y=r[2],w=r[3],cx=x+w/2,L=['Kunshu,','eu sei de sua rota genocida'];
+ g.save();g.textAlign='center';g.textBaseline='alphabetic';
+ let fs=30;g.font='italic 800 '+fs+'px '+FD;
+ const mw=Math.max(g.measureText(L[0]).width,g.measureText(L[1]).width);if(mw>w-70){fs=Math.floor(fs*(w-70)/mw);g.font='italic 800 '+fs+'px '+FD}
+ const y1=y+38+fs*.6,y2=y1+fs*1.15,pul=RM?1:.9+.1*Math.sin(T*1.7);
+ g.translate(cx,0);g.rotate(-.025);
+ g.shadowColor='rgba(255,30,60,'+(.55*pul)+')';g.shadowBlur=14;
+ g.fillStyle='rgba(0,0,0,.55)';g.fillText(L[0],2,y1+2);g.fillText(L[1],2,y2+2);
+ g.fillStyle='rgb('+Math.round(150+40*pul)+',14,34)';g.fillText(L[0],0,y1);g.fillText(L[1],0,y2);
+ g.shadowBlur=0;
+ // pingos de tinta
+ g.fillStyle='rgb(140,12,30)';
+ [[-.34,0,16],[-.05,1,24],[.22,1,12],[.38,0,20]].forEach(d=>{const dx=d[0]*w*.8,yy=(d[1]?y2:y1)+6,len=d[2];g.beginPath();g.rect(dx-1.2,yy,2.4,len);g.fill();g.beginPath();g.arc(dx,yy+len,2.6,0,7);g.fill()});
+ g.restore()}
 function drawGlows(T,room){
  g.save();g.globalCompositeOperation='lighter';
  GL.forEach(l=>{if(l.x<CX-l.r||l.x>CX+VW+l.r||l.y<CY-l.r||l.y>CY+VH+l.r)return;if(room!==-2&&!l.always&&l.room!==room)return;
@@ -2340,7 +2390,7 @@ function draw(){
  if(FPV){fpView(P,F,T);hud(P,F,T);return}
  const shk=!RM&&S.ch.some(c=>c.tf>0&&roomIdx(c)==fr);g.save();g.translate(-CX+(shk?(Math.random()-.5)*7:0),-CY+(shk?(Math.random()-.5)*7:0));
  g.drawImage(WORLD,CX,CY,VW,VH,CX,CY,VW,VH);
- drawGlows(T,fr);drawAmb(fr,T);
+ drawGlows(T,fr);drawAmb(fr,T);hideWall(fr,T);
  ST.forEach((s,k)=>stationArt(s,P.done[k],T,k,P.mine[k]));btnArt(T);ventsArt(T,P,fr);
  S.bodies.forEach(b=>{g.fillStyle='rgba(255,61,94,.2)';g.beginPath();g.ellipse(b.x,b.y+8,22,8,0,0,7);g.fill();drawMon(g,b.col,b.t,b.x,b.y,{dead:1,hat:b.hat,T})});
  const al=S.ch.filter(c=>c.alive&&(!c.vent||c.va>0)).sort((a,b)=>a.y-b.y);
